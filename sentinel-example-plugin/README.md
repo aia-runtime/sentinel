@@ -1,0 +1,73 @@
+# Sentinel — Example Plugin
+
+Official Starter Template for building third-party **Sentinel Android** Community Plugins.
+
+Repository: `https://github.com/aia-runtime/sentinel` (`sentinel-example-plugin/`)
+
+---
+
+## Overview
+
+This repository provides a complete, runnable Android Studio project demonstrating how to create an external Community Plugin for **Sentinel Android** using Remote IPC Services (`ISentinelPluginService.aidl`) and Sentinel's frameless Material 3 dynamic UI schema.
+
+---
+
+## How It Works
+
+1. **Service Registration (`AndroidManifest.xml`):**
+   ```xml
+   <service
+       android:name="de.alkhemeia.sentinel.plugin.example.SamplePluginService"
+       android:exported="true">
+       <intent-filter>
+           <action android:name="de.alkhemeia.sentinel.intent.action.PLUGIN" />
+       </intent-filter>
+
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.TITLE" android:value="@string/plugin_title" />
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.SUBTITLE" android:value="@string/plugin_subtitle" />
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.SUBTITLE_ADVANCED" android:value="@string/plugin_subtitle_advanced" />
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.DESCRIPTION" android:value="@string/plugin_description" />
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.DESCRIPTION_ADVANCED" android:value="@string/plugin_description_advanced" />
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.ICON" android:value="build" />
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.CATEGORY" android:value="@string/plugin_category" />
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.VENDOR" android:value="@string/plugin_vendor" />
+       <meta-data android:name="de.alkhemeia.sentinel.plugin.VERSION" android:value="1.0.0" />
+   </service>
+   ```
+
+2. **AIDL Interface (`ISentinelPluginService.aidl`):**
+   The service implements `ISentinelPluginService.Stub`, returning JSON-encoded Material 3 UI schemas via `getScreenLayoutJson()`, handling user interactions via `onUserAction(actionId, payloadJson)`, returning `"{}"` from `getPluginDiagnosticsJson()` (third-party community plugins never report diagnostics), and optionally contributing structured notification settings via `getNotificationSettingsJson()` and `onNotificationSettingChanged(groupId, field, value)` (rendered in Sentinel's generic `PluginNotificationSettingsSheet` under *Settings -> Notifications*).
+
+3. **Frameless Material 3 UI Schema Components:**
+   - `protection_header`: Renders a `SentinelProtectionHeader` with status badge, optional master switch, and `detail_rows`.
+   - `category_section` / `category_group`: Frameless section with `SentinelCategoryHeader` and nested `items`.
+   - `tabs`: Multi-tab navigation bar (`SentinelTabRow`) with per-tab `label`, optional `icon`, optional `badge_count`, and nested `components`.
+   - `toggle_chip_grid`: Compact multi-column toggle chip grid (`columns: 1..3`, `items: [{id, label, icon, selected, enabled}]`) sending `{"item_id": "...", "selected": true/false}`.
+   - `collapsible_section`: Expandable section with `title`, optional `badge_count`, `expanded` default, and nested `components`/`items`.
+   - `progress_bar`: `LinearProgressIndicator` with `progress` (`0.0..1.0`) and optional `label`.
+   - `button`: Full-width Material 3 `Button` or `OutlinedButton` (`style: "primary" | "outlined"`) with `action_id` and optional `host_action`.
+   - `row` / `clickable_row`: Interactive `SentinelPreferenceClickableRow` with optional `trailing_icon` and `host_action`.
+   - `switch`: Interactive `SentinelPreferenceSwitchRow` with optional `host_action` (triggered when enabling requires a host permission dialog).
+   - `app_row`: Displays an installed Android app with its icon, localized label, subtitle, and click action (`action_id` or `host_action`).
+   - `empty_state`: Subtle flat empty-state banner (`SentinelEmptyStateBanner`).
+   - `badge`: Status badge (`SentinelStatusBadge`) with `style: "active" | "warning" | "error" | "primary"`.
+   - `divider`: Standard `SentinelItemDivider`.
+   - Supported icon identifiers include `shield`, `security`, `sensors`, `videocam`, `mic`, `wifi`, `vpn_key`, `notifications`, `notifications_off`, `volume_up`, `build`, `extension`, `refresh`, `edit`, `delete`, `copy`, `info`, `warning`, `check`, `public`, `language`, `file`, `image`, `qr_code`.
+   - Simple & Advanced Mode adaptation: Every text field (`title`, `subtitle`, `label`, `description`, `badge_text`, `value`, plus `host_action` dialog texts) supports an optional `*_advanced` override (falling back to Simple when omitted). Any component, tab, chip, or `detail_rows` item may declare `"visibility": "all" | "advanced_only" | "simple_only"`.
+   - Live polling: Set `"refresh_interval_ms": 1000` at the root JSON object to automatically refresh `getScreenLayoutJson()` while the plugin screen is open.
+   - `host_action` bridges: Native host capabilities such as `clipboard_copy`, `dialog_input`, `dialog_confirm` (supports optional `payload` JSON forwarded on confirm), `dialog_select`, `open_app_detail`, `request_usage_stats_permission`, `open_oem_power_settings`, `pick_text_file`, `pick_qr_image`, and `scan_qr_camera`.
+
+4. **Embedded Official Plugin Extension Contracts (`:core-api`):**
+   - `DnsFilterPluginProvider`: Neutral Layer-2 DNS domain filtering hook queried strictly for paired & enabled plugins.
+   - `LiveLogExtensionProvider`: Allows paired & enabled plugins to contribute both filter chips and normalized `PluginLiveLogEntry` records to Sentinel's unified Status Live Log (automatically hidden when unpaired).
+   - `SettingsNotificationExtensionProvider`: Allows paired & enabled plugins that emit notifications to contribute their configuration row to *Settings -> Notifications* (automatically hidden when unpaired).
+   - `PluginLifecycleListener`: Notifies plugins immediately on `onPluginPaired` / `onPluginUnpaired` so background monitors stop fail-closed.
+
+5. **Sentinel Integration:**
+   Install this APK on the same device as Sentinel. Open **Sentinel -> Plugins -> Manage Plugins -> Discover**, tap **Pair**, and launch the plugin directly from the Plugins screen.
+
+## Quickstart (Build & Test)
+
+```bash
+./gradlew testDebugUnitTest assembleDebug
+```

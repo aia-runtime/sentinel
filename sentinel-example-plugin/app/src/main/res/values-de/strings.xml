@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Sentinel Beispiel-Plugin</string>
+    <string name="plugin_title">Netzwerk-Diagnose</string>
+    <string name="plugin_subtitle">Interaktives Community-Diagnose-Plugin</string>
+    <string name="plugin_vendor">Sentinel Community</string>
+    <string name="plugin_category">Netzwerk-Werkzeuge</string>
+
+    <string name="header_status_active">Aktiv</string>
+    <string name="header_status_inactive">Deaktiviert</string>
+    <string name="header_subtitle_active">Verbunden mit der Sentinel IPC-Pipeline</string>
+    <string name="header_subtitle_inactive">Hintergrund-Diagnose pausiert</string>
+    <string name="detail_target_host">Ziel-Host</string>
+    <string name="detail_executed_pings">Ausgeführte Prüfungen</string>
+    <string name="detail_executed_pings_val">%1$d Pings</string>
+
+    <string name="cat_interactive_tools">Diagnose-Aktionen</string>
+    <string name="row_run_ping_title">Ping-Prüfung ausführen</string>
+    <string name="row_run_ping_subtitle">Erreichbarkeit von %1$s testen (%2$d ausgeführt)</string>
+    <string name="row_copy_host_title">Ziel-Host kopieren (%1$s)</string>
+    <string name="row_copy_host_subtitle">Kopiert die konfigurierte Zieladresse in die Zwischenablage</string>
+    <string name="toast_host_copied">%1$s in die Zwischenablage kopiert</string>
+    <string name="row_change_host_title">Ziel-Host ändern</string>
+    <string name="row_change_host_subtitle">Aktuelles Ziel: %1$s</string>
+    <string name="dialog_change_host_title">Ziel-Host konfigurieren</string>
+    <string name="dialog_change_host_label">Hostname oder IPv4-Adresse</string>
+    <string name="btn_save">Speichern</string>
+    <string name="btn_cancel">Abbrechen</string>
+    <string name="toast_host_updated">Ziel-Host geändert auf %1$s</string>
+    <string name="toast_ping_completed">Diagnose-Ping an %1$s abgeschlossen (#%2$d)</string>
+    <string name="plugin_subtitle_advanced">AIDL-IPC-Referenzplugin mit dynamischer M3-UI &amp; Benachrichtigungen</string>
+    <string name="plugin_description">Zeigt beispielhaft, wie Drittanbieter-Plugins in Sentinel integriert werden: führe interaktive Verbindungstests aus, konfiguriere Ziel-Hosts und verwalte Plugin-Benachrichtigungen direkt in Sentinel.</string>
+    <string name="plugin_description_advanced">Referenzimplementierung von ISentinelPluginService.aidl mit rahmenlosem Material-3-Dynamic-UI-Schema, host_action-Bridges (dialog_input, clipboard_copy) und deklarativer SettingsNotificationSheetSpec-IPC.</string>
+</resources>

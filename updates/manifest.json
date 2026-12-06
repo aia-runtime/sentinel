@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "channels": {
+    "release": {
+      "version_code": 0,
+      "version_name": "",
+      "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/release-latest/sentinel-release.apk",
+      "sha256": "",
+      "byte_size": 0,
+      "published_at": "",
+      "notes": {
+        "en": "",
+        "de": "",
+        "es": "",
+        "fr": ""
+      }
+    },
+    "experimental": {
+      "version_code": 0,
+      "version_name": "",
+      "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/experimental-latest/sentinel-experimental.apk",
+      "sha256": "",
+      "byte_size": 0,
+      "published_at": "",
+      "notes": {
+        "en": "",
+        "de": "",
+        "es": "",
+        "fr": ""
+      }
+    }
+  }
+}

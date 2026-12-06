@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@android:drawable/ic_dialog_info"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <service
+            android:name="de.alkhemeia.sentinel.plugin.example.SamplePluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="de.alkhemeia.sentinel.intent.action.PLUGIN" />
+            </intent-filter>
+
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.TITLE"
+                android:value="@string/plugin_title" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.SUBTITLE"
+                android:value="@string/plugin_subtitle" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.SUBTITLE_ADVANCED"
+                android:value="@string/plugin_subtitle_advanced" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.DESCRIPTION"
+                android:value="@string/plugin_description" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.DESCRIPTION_ADVANCED"
+                android:value="@string/plugin_description_advanced" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.ICON"
+                android:value="build" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.CATEGORY"
+                android:value="@string/plugin_category" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.VENDOR"
+                android:value="@string/plugin_vendor" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.VERSION"
+                android:value="1.0.0" />
+        </service>
+
+    </application>
+
+</manifest>
