@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "channels": {
+    "release": {
+      "version_code": 1074,
+      "version_name": "1074",
+      "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/release-latest/sentinel-release.apk",
+      "sha256": "2f88d50f409b9fef2c304f50597a2e2a3b2c47f752318063c26edbce17941d12",
+      "byte_size": 36782608,
+      "published_at": "2026-12-06T15:22:06Z",
+      "notes": {
+        "en": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates.",
+        "de": "Offline-First Sentinel-Release mit 3 getrennten DNS-Filterlisten und optionalen GitHub-Updates.",
+        "es": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates.",
+        "fr": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates."
+      }
+    },
+    "experimental": {
+      "version_code": 1074,
+      "version_name": "1074",
+      "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/experimental-latest/sentinel-experimental.apk",
+      "sha256": "2f88d50f409b9fef2c304f50597a2e2a3b2c47f752318063c26edbce17941d12",
+      "byte_size": 36782608,
+      "published_at": "2026-12-06T15:21:18Z",
+      "notes": {
+        "en": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates.",
+        "de": "Offline-First Sentinel-Release mit 3 getrennten DNS-Filterlisten und optionalen GitHub-Updates.",
+        "es": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates.",
+        "fr": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates."
+      }
+    }
+  }
+}

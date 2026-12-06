@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Sentinel Sample Plugin</string>
+    <string name="plugin_title">Network Diagnostics</string>
+    <string name="plugin_subtitle">Interactive community diagnostic plugin</string>
+    <string name="plugin_vendor">Sentinel Community</string>
+    <string name="plugin_category">Network Tools</string>
+
+    <string name="header_status_active">Active</string>
+    <string name="header_status_inactive">Disabled</string>
+    <string name="header_subtitle_active">Connected to Sentinel IPC pipeline</string>
+    <string name="header_subtitle_inactive">Background diagnostics paused</string>
+    <string name="detail_target_host">Target Host</string>
+    <string name="detail_executed_pings">Executed Audits</string>
+    <string name="detail_executed_pings_val">%1$d pings</string>
+
+    <string name="cat_interactive_tools">Interactive Tools</string>
+    <string name="row_run_ping_title">Run Ping Audit</string>
+    <string name="row_run_ping_subtitle">Probe connectivity to %1$s (%2$d executed)</string>
+    <string name="row_copy_host_title">Copy Target Host (%1$s)</string>
+    <string name="row_copy_host_subtitle">Copies the configured diagnostic target to clipboard</string>
+    <string name="toast_host_copied">Copied %1$s to clipboard</string>
+    <string name="row_change_host_title">Configure Target Host</string>
+    <string name="row_change_host_subtitle">Current host: %1$s</string>
+    <string name="dialog_change_host_title">Configure Target Host</string>
+    <string name="dialog_change_host_label">Hostname or IPv4 address</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="toast_host_updated">Target host updated to %1$s</string>
+    <string name="toast_ping_completed">Diagnostic ping to %1$s completed (#%2$d)</string>
+    <string name="plugin_subtitle_advanced">AIDL IPC reference plugin with dynamic M3 UI &amp; notification settings</string>
+    <string name="plugin_description">Demonstrates how third-party plugins integrate with Sentinel: run interactive connectivity checks, configure target hosts, and manage plugin notifications directly inside Sentinel.</string>
+    <string name="plugin_description_advanced">Reference implementation of ISentinelPluginService.aidl showcasing frameless Material 3 dynamic UI schemas, host_action bridges (dialog_input, clipboard_copy), and declarative SettingsNotificationSheetSpec IPC.</string>
+</resources>
