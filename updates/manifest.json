@@ -16,17 +16,17 @@
       }
     },
     "experimental": {
-      "version_code": 1209,
-      "version_name": "1209",
+      "version_code": 1214,
+      "version_name": "1214",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/experimental-latest/sentinel-experimental.apk",
-      "sha256": "c6a1f24b1c7e3c35a0f7d85758d350c044c1a281a717281817c04aa3314a88cd",
-      "byte_size": 36782591,
-      "published_at": "2026-12-06T15:56:16Z",
+      "sha256": "5dd17262dd7feddbb9fdfcd9a849894b11cafb7fd404c23fca6a006c9df7f757",
+      "byte_size": 36783522,
+      "published_at": "2026-12-06T16:28:00Z",
       "notes": {
-        "en": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates.",
-        "de": "Offline-First Sentinel-Release mit 3 getrennten DNS-Filterlisten und optionalen GitHub-Updates.",
-        "es": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates.",
-        "fr": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates."
+        "en": "- feat(settings,migration): split Settings into General/Protection/System tabs",
+        "de": "- feat(settings,migration): split Settings into General/Protection/System tabs",
+        "es": "- feat(settings,migration): split Settings into General/Protection/System tabs",
+        "fr": "- feat(settings,migration): split Settings into General/Protection/System tabs"
       }
     }
   }
