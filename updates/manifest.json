@@ -2,17 +2,17 @@
   "schema_version": 1,
   "channels": {
     "release": {
-      "version_code": 1214,
-      "version_name": "1214",
+      "version_code": 1216,
+      "version_name": "1216",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/release-latest/sentinel-release.apk",
-      "sha256": "5dd17262dd7feddbb9fdfcd9a849894b11cafb7fd404c23fca6a006c9df7f757",
-      "byte_size": 36783522,
-      "published_at": "2026-12-06T16:26:24Z",
+      "sha256": "a9752c399daecb996d54788ca141467093f308719013eccbf54d159c73777d9a",
+      "byte_size": 36788636,
+      "published_at": "2026-12-06T16:51:11Z",
       "notes": {
-        "en": "- feat(settings,migration): split Settings into General/Protection/System tabs",
-        "de": "- feat(settings,migration): split Settings into General/Protection/System tabs",
-        "es": "- feat(settings,migration): split Settings into General/Protection/System tabs",
-        "fr": "- feat(settings,migration): split Settings into General/Protection/System tabs"
+        "en": "- feat(update): add opt-in periodic update check, system notification",
+        "de": "- feat(update): add opt-in periodic update check, system notification",
+        "es": "- feat(update): add opt-in periodic update check, system notification",
+        "fr": "- feat(update): add opt-in periodic update check, system notification"
       }
     },
     "experimental": {
