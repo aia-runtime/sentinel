@@ -2,12 +2,12 @@
   "schema_version": 1,
   "channels": {
     "release": {
-      "version_code": 1074,
-      "version_name": "1074",
+      "version_code": 1209,
+      "version_name": "1209",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/release-latest/sentinel-release.apk",
-      "sha256": "2f88d50f409b9fef2c304f50597a2e2a3b2c47f752318063c26edbce17941d12",
-      "byte_size": 36782608,
-      "published_at": "2026-12-06T15:22:06Z",
+      "sha256": "c6a1f24b1c7e3c35a0f7d85758d350c044c1a281a717281817c04aa3314a88cd",
+      "byte_size": 36782591,
+      "published_at": "2026-12-06T15:57:18Z",
       "notes": {
         "en": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates.",
         "de": "Offline-First Sentinel-Release mit 3 getrennten DNS-Filterlisten und optionalen GitHub-Updates.",
@@ -16,12 +16,12 @@
       }
     },
     "experimental": {
-      "version_code": 1074,
-      "version_name": "1074",
+      "version_code": 1209,
+      "version_name": "1209",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/experimental-latest/sentinel-experimental.apk",
-      "sha256": "2f88d50f409b9fef2c304f50597a2e2a3b2c47f752318063c26edbce17941d12",
-      "byte_size": 36782608,
-      "published_at": "2026-12-06T15:21:18Z",
+      "sha256": "c6a1f24b1c7e3c35a0f7d85758d350c044c1a281a717281817c04aa3314a88cd",
+      "byte_size": 36782591,
+      "published_at": "2026-12-06T15:56:16Z",
       "notes": {
         "en": "Offline-first Sentinel release with 3 categorized DNS blocklists and opt-in GitHub updates.",
         "de": "Offline-First Sentinel-Release mit 3 getrennten DNS-Filterlisten und optionalen GitHub-Updates.",
