@@ -23,6 +23,7 @@ Sentinel verifies every download fail-closed before applying it:
 ## Repository Layout
 
 ```text
+PRIVACY.md                 # Privacy Policy (English — default; plus PRIVACY.{de,es,fr}.md)
 blocklists/
   ads.txt                  # Advertisement domains (1 canonical domain per line)
   trackers.txt             # Analytics, telemetry & tracking domains
@@ -32,3 +33,10 @@ updates/
   manifest.json            # Release & experimental APK metadata and SHA-256 checksums
 sentinel-example-plugin/   # Official starter template for external Sentinel Community Plugins
 ```
+
+## Privacy Policy
+
+- [English (default)](PRIVACY.md)
+- [Deutsch](PRIVACY.de.md)
+- [Español](PRIVACY.es.md)
+- [Français](PRIVACY.fr.md)
