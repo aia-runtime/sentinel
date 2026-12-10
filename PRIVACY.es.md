@@ -6,7 +6,7 @@
 
 ## 1. Responsable del tratamiento
 
-**Michael Schwarze**  
+**alkhemeia.de**  
 Correo electrónico: [alkhemeia.de@gmail.com](mailto:alkhemeia.de@gmail.com)
 
 ## 2. Principio fundamental: 100 % local (Offline-First)

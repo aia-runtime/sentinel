@@ -6,7 +6,7 @@
 
 ## 1. Verantwortlicher
 
-**Michael Schwarze**  
+**alkhemeia.de**  
 E-Mail: [alkhemeia.de@gmail.com](mailto:alkhemeia.de@gmail.com)
 
 ## 2. Grundprinzip: 100 % Offline-First

@@ -6,7 +6,7 @@
 
 ## 1. Controller
 
-**Michael Schwarze**  
+**alkhemeia.de**  
 Email: [alkhemeia.de@gmail.com](mailto:alkhemeia.de@gmail.com)
 
 ## 2. Core Principle: 100% Offline-First
