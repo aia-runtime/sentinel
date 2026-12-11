@@ -2,12 +2,12 @@
   "schema_version": 1,
   "channels": {
     "release": {
-      "version_code": 1225,
-      "version_name": "1225",
+      "version_code": 1231,
+      "version_name": "1231",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/release-latest/sentinel-release.apk",
-      "sha256": "a16e537ea4c4414f55ae1c28c486da8c013f68e75fd06ec0e6a738605cb49d5b",
-      "byte_size": 36788665,
-      "published_at": "2026-12-10T19:23:33Z",
+      "sha256": "0934ec16ce7b946c758ca9b236245f76cfb107bb9770358184ca85803fd80364",
+      "byte_size": 36789084,
+      "published_at": "2026-12-11T15:21:35Z",
       "notes": {
         "en": "",
         "de": "",
