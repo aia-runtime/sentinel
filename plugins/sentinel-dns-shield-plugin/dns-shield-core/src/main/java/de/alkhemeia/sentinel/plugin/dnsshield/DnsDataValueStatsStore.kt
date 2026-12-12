@@ -144,7 +144,9 @@ class DnsDataValueStatsStore(
     ): SummarySnapshot {
         ensureLoaded()
         val now = clockMs()
-        val cutoffDayKey = cutoffDayKeyForPeriod(period, now)
+        val customRange = parseCustomRange(period)
+        val cutoffDayKey = if (customRange != null) customRange.first else cutoffDayKeyForPeriod(period, now)
+        val endDayKey = customRange?.second
 
         val merged = LinkedHashMap<String, MutableAggregate>()
         var totalBlockedVal = 0.0
@@ -156,6 +158,7 @@ class DnsDataValueStatsStore(
         synchronized(buckets) {
             for ((dayKey, dayMap) in buckets) {
                 if (cutoffDayKey != null && dayKey < cutoffDayKey) continue
+                if (endDayKey != null && dayKey > endDayKey) continue
                 for (entry in dayMap.values) {
                     if (categoryFilter == FILTER_ADS && entry.category != DnsShieldStore.CAT_ADS) continue
                     if (categoryFilter == FILTER_TRACKERS && entry.category != DnsShieldStore.CAT_TRACKERS) continue
@@ -420,6 +423,16 @@ class DnsDataValueStatsStore(
             val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             sdf.timeZone = TimeZone.getTimeZone("UTC")
             return sdf.format(Date(epochMs))
+        }
+
+        private val CUSTOM_RANGE_REGEX = Regex("^range:(\\d{4}-\\d{2}-\\d{2}):(\\d{4}-\\d{2}-\\d{2})$")
+
+        /** Parses `range:YYYY-MM-DD:YYYY-MM-DD` into `(startDayKey, endDayKey)` ordered ascending. */
+        fun parseCustomRange(period: String): Pair<String, String>? {
+            val m = CUSTOM_RANGE_REGEX.matchEntire(period.trim()) ?: return null
+            val a = m.groupValues[1]
+            val b = m.groupValues[2]
+            return if (a <= b) a to b else b to a
         }
 
         private fun cutoffDayKeyForPeriod(period: String, nowMs: Long): String? = when (period) {
