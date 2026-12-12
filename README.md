@@ -7,7 +7,9 @@ This repository enables 100% offline-first Sentinel installations to optionally 
 2. **Signed Android APK Updates** for two channels via `updates/manifest.json` and GitHub Release assets:
    - `release` (`sentinel-release.apk`, tag `release-latest`) — default for all users.
    - `experimental` (`sentinel-experimental.apk`, tag `experimental-latest`) — opt-in testing channel available only in Advanced Mode.
-3. **Community Plugin Starter Template** (`sentinel-example-plugin/`) — complete standalone Android Studio project demonstrating `ISentinelPluginService.aidl` and Sentinel's frameless Material 3 dynamic UI schema.
+3. **Open-Source Plugins** (`plugins/`):
+   - `plugins/sentinel-example-plugin/` — complete standalone Android Studio starter template demonstrating `ISentinelPluginService.aidl` and Sentinel's frameless Material 3 dynamic UI schema.
+   - `plugins/sentinel-dns-shield-plugin/` — standalone DNS Shield plugin (`:dns-shield-core` library + installable `:dns-shield-app` APK).
 
 ## Security & Verification
 
@@ -32,7 +34,9 @@ blocklists/
   manifest.json            # SHA-256 checksums, domain counts, timestamps
 updates/
   manifest.json            # Release & experimental APK metadata and SHA-256 checksums
-sentinel-example-plugin/   # Official starter template for external Sentinel Community Plugins
+plugins/
+  sentinel-example-plugin/     # Official starter template for external Sentinel Community Plugins
+  sentinel-dns-shield-plugin/  # Standalone DNS Shield plugin (library + installable APK)
 ```
 
 ## Privacy Policy

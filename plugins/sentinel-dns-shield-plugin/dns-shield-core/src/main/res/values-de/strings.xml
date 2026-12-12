@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dns_shield_title">DNS Shield</string>
+    <string name="dns_shield_subtitle">Werbung, Tracker &amp; Schadsoftware lokal per DNS blockieren</string>
+    <string name="dns_shield_subtitle_advanced">Lokales DNS-Sinkhole mit kuratierten &amp; eigenen Filterlisten</string>
+    <string name="dns_shield_description">Blockiert Werbe-, Tracker- und Schadsoftware-Domains direkt auf deinem Gerät über kategorisierte DNS-Filterlisten und eigene Ausnahmen.</string>
+    <string name="dns_shield_description_advanced">Stellt Layer-2-DNS-Filterung für Sentinel bereit – mit kuratierten Werbe-, Tracker- und Malware-Listen, eigenen HTTPS-Filterlisten sowie Domain-Ausnahmen.</string>
+    <string name="dns_shield_category">Sicherheit</string>
+    <string name="dns_shield_status_active">GESCHÜTZT</string>
+    <string name="dns_shield_status_paused">PAUSIERT</string>
+    <string name="dns_shield_tab_overview">Übersicht</string>
+    <string name="dns_shield_tab_lists">Filterlisten</string>
+    <string name="dns_shield_tab_exceptions">Ausnahmen</string>
+    <string name="dns_shield_master_switch">DNS Shield aktivieren</string>
+    <string name="dns_shield_master_switch_desc">Unerwünschte Domains lokal über Sentinel filtern</string>
+    <string name="dns_shield_metric_rules">Aktive Regeln</string>
+    <string name="dns_shield_metric_blocked">Blockiert</string>
+    <string name="dns_shield_categories_header">Filter-Kategorien</string>
+    <string name="dns_shield_cat_ads">Werbung</string>
+    <string name="dns_shield_cat_trackers">Tracker</string>
+    <string name="dns_shield_cat_malware">Schadsoftware</string>
+    <string name="dns_shield_curated_lists_header">Kuratierte Blocklisten</string>
+    <string name="dns_shield_last_sync">Letzte Aktualisierung</string>
+    <string name="dns_shield_never_synced">Mitgeliefert (noch nicht aktualisiert)</string>
+    <string name="dns_shield_sync_now">Listen jetzt aktualisieren</string>
+    <string name="dns_shield_custom_lists_header">Eigene HTTPS-Filterlisten</string>
+    <string name="dns_shield_add">Hinzufügen</string>
+    <string name="dns_shield_remove">Entfernen</string>
+    <string name="dns_shield_allow">Erlauben</string>
+    <string name="dns_shield_block">Blockieren</string>
+    <string name="dns_shield_whitelist_header">Erlaubte Domains (Whitelist)</string>
+    <string name="dns_shield_blacklist_header">Blockierte Domains (Blacklist)</string>
+    <string name="dns_shield_reset_exceptions">Alle Ausnahmen zurücksetzen</string>
+</resources>

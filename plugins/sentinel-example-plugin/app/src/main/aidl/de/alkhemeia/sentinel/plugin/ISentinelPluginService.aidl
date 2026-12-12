@@ -8,4 +8,6 @@ interface ISentinelPluginService {
     String getPluginDiagnosticsJson();
     String getNotificationSettingsJson();
     String onNotificationSettingChanged(String groupId, String field, String value);
+    boolean isDnsFilterActive();
+    String evaluateDnsDomain(String domain, String packageName);
 }

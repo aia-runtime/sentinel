@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_tile_dns_shield"
+        android:label="@string/dns_shield_title"
+        android:supportsRtl="true">
+
+        <service
+            android:name="de.alkhemeia.sentinel.plugin.dnsshield.app.DnsShieldPluginService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="de.alkhemeia.sentinel.intent.action.PLUGIN" />
+            </intent-filter>
+
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.TITLE"
+                android:value="@string/dns_shield_title" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.SUBTITLE"
+                android:value="@string/dns_shield_subtitle" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.SUBTITLE_ADVANCED"
+                android:value="@string/dns_shield_subtitle_advanced" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.DESCRIPTION"
+                android:value="@string/dns_shield_description" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.DESCRIPTION_ADVANCED"
+                android:value="@string/dns_shield_description_advanced" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.ICON"
+                android:value="block" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.CATEGORY"
+                android:value="@string/dns_shield_category" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.VENDOR"
+                android:value="alkhemeia.de" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.VERSION"
+                android:value="1.0.0" />
+        </service>
+
+        <service
+            android:name="de.alkhemeia.sentinel.plugin.dnsshield.app.DnsShieldTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_dns_shield"
+            android:label="@string/dns_shield_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>

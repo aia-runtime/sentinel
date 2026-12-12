@@ -1,0 +1,3 @@
+-keep class de.alkhemeia.sentinel.plugin.ISentinelPluginService** { *; }
+-keep class de.alkhemeia.sentinel.plugin.dnsshield.app.DnsShieldPluginService { *; }
+-keep class de.alkhemeia.sentinel.plugin.dnsshield.app.DnsShieldTileService { *; }

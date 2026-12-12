@@ -24,7 +24,7 @@ Toutes les données de fonctionnement restent exclusivement dans le stockage pri
 
 - Règles de pare-feu par application (*Autoriser*, *Bloquer*, *Premier plan uniquement*) et règles par défaut
 - Journaux locaux de connexions et de blocages DNS (rotation automatique locale)
-- Listes locales de filtrage DNS (listes intégrées de publicités, traceurs et malwares, ainsi que vos listes personnalisées et exceptions)
+- Listes locales de filtrage DNS (édition GitHub : listes intégrées ainsi que vos listes personnalisées et exceptions)
 - Historique local du moniteur de capteurs (alertes caméra/microphone, si activé)
 - Préférences de l'application (langue, affichage, canal de mise à jour)
 
@@ -35,7 +35,7 @@ Vous pouvez supprimer toutes les données locales à tout moment dans **Paramèt
 Par défaut, Sentinel n'établit **aucune connexion en arrière-plan**. Des services externes ne sont contactés que lorsque vous déclenchez manuellement une action ou activez explicitement une fonctionnalité facultative :
 
 1. **GitHub (`github.com`, `raw.githubusercontent.com`, `release-assets.githubusercontent.com`) :**
-   - Uniquement lorsque vous recherchez manuellement des mises à jour, activez la vérification automatique facultative ou mettez à jour manuellement les 3 listes de filtres standard.
+   - Lors de l'ouverture de cette politique de confidentialité dans l'application, ou (édition GitHub uniquement) lorsque vous recherchez manuellement des mises à jour, activez la vérification automatique facultative ou mettez à jour manuellement les listes de filtres standard.
    - Pour des raisons techniques, votre adresse IP et les en-têtes HTTPS standard sont transmis à GitHub, Inc. Voir la [Déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 2. **DNS chiffré (DNS-over-HTTPS / DoH) :**
    - Si vous configurez un résolveur DoH (par ex. Cloudflare, Quad9 ou votre propre serveur), vos requêtes DNS lui sont envoyées directement.
@@ -43,8 +43,10 @@ Par défaut, Sentinel n'établit **aucune connexion en arrière-plan**. Des serv
    - Si vous activez le plugin Tor facultatif, le trafic des applications sélectionnées transite par le réseau public Tor.
 4. **VPN WireGuard (plugin WireGuard) :**
    - Si vous importez votre propre configuration WireGuard, le trafic est acheminé exclusivement vers le serveur WireGuard que vous avez configuré.
-5. **URLs de listes personnalisées (plugin AdBlock) :**
+5. **URLs de listes personnalisées (DNS Shield, édition GitHub) :**
    - Si vous ajoutez des URLs HTTPS tierces, Sentinel télécharge ces listes directement depuis les serveurs que vous avez indiqués.
+6. **Soutien volontaire au projet (édition Google Play) :**
+   - Les contributions volontaires dans l'édition Google Play sont traitées exclusivement par Google Play Billing. Sentinel ne reçoit aucune donnée de paiement.
 
 ## 5. Autorisations Android
 
@@ -55,7 +57,7 @@ Sentinel demande uniquement les autorisations nécessaires à ses fonctions loca
 - **`PACKAGE_USAGE_STATS` (facultatif) :** Détecte localement l'application au premier plan (pour les règles *Premier plan uniquement* et les alertes caméra/microphone).
 - **`CAMERA` (facultatif) :** Utilisée localement uniquement pour scanner des QR codes WireGuard ou surveiller l'accès caméra. Aucune photo ni vidéo n'est enregistrée ou transmise.
 - **`POST_NOTIFICATIONS` :** Affiche les notifications locales du pare-feu, des traceurs, des capteurs et des mises à jour facultatives.
-- **`REQUEST_INSTALL_PACKAGES` (facultatif) :** Uniquement pour installer une mise à jour APK Sentinel vérifiée depuis GitHub Releases après votre confirmation.
+- **`REQUEST_INSTALL_PACKAGES` (édition GitHub uniquement, facultatif) :** Uniquement pour installer une mise à jour APK Sentinel vérifiée depuis GitHub Releases après votre confirmation. Non demandée dans l'édition Google Play.
 - **`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` :** Détecte les changements de réseau et vérifie localement l'intégrité DNS du Wi-Fi.
 - **`RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` :** Maintient le pare-feu local actif en arrière-plan et après un redémarrage.
 

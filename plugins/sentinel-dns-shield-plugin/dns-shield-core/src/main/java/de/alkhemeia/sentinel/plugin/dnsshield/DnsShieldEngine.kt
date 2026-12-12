@@ -1,0 +1,191 @@
+package de.alkhemeia.sentinel.plugin.dnsshield
+
+import android.content.Context
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.Locale
+import java.util.concurrent.Executors
+
+/**
+ * High-speed in-memory DNS domain filter engine shared between the standalone DNS Shield APK
+ * and the embedded GitHub flavor of Sentinel.
+ *
+ * Precedence:
+ * 1. Master switch OFF -> allow
+ * 2. User Whitelist (exact or parent domain) -> allow
+ * 3. User Blacklist (exact or parent domain) -> block ("custom")
+ * 4. Enabled Curated Lists (malware -> trackers -> ads) & Enabled Custom URL Lists -> block
+ */
+class DnsShieldEngine(context: Context) {
+
+    private val appCtx = context.applicationContext ?: context
+    private val store = DnsShieldStore(appCtx)
+    private val loaderExecutor = Executors.newSingleThreadExecutor()
+
+    @Volatile
+    private var adsDomains: Set<String> = emptySet()
+
+    @Volatile
+    private var trackersDomains: Set<String> = emptySet()
+
+    @Volatile
+    private var malwareDomains: Set<String> = emptySet()
+
+    @Volatile
+    private var customDomains: Set<String> = emptySet()
+
+    @Volatile
+    private var isLoaded: Boolean = false
+
+    fun ensureLoaded() {
+        if (isLoaded) return
+        synchronized(this) {
+            if (isLoaded) return
+            reloadSync()
+        }
+    }
+
+    fun reloadAsync() {
+        loaderExecutor.execute {
+            synchronized(this) {
+                reloadSync()
+            }
+        }
+    }
+
+    fun reloadSync() {
+        adsDomains = loadCategorySet(DnsShieldStore.CAT_ADS)
+        trackersDomains = loadCategorySet(DnsShieldStore.CAT_TRACKERS)
+        malwareDomains = loadCategorySet(DnsShieldStore.CAT_MALWARE)
+        customDomains = loadCustomSets()
+        isLoaded = true
+    }
+
+    fun isActive(): Boolean = store.isMasterEnabled
+
+    fun getTotalRuleCount(): Int {
+        ensureLoaded()
+        var total = 0
+        if (store.isAdsEnabled) total += adsDomains.size
+        if (store.isTrackersEnabled) total += trackersDomains.size
+        if (store.isMalwareEnabled) total += malwareDomains.size
+        total += customDomains.size
+        total += store.getBlacklistedDomains().size
+        return total
+    }
+
+    fun getCategoryRuleCount(categoryId: String): Int {
+        ensureLoaded()
+        return when (categoryId) {
+            DnsShieldStore.CAT_ADS -> adsDomains.size
+            DnsShieldStore.CAT_TRACKERS -> trackersDomains.size
+            DnsShieldStore.CAT_MALWARE -> malwareDomains.size
+            else -> 0
+        }
+    }
+
+    /**
+     * Evaluates [rawDomain] and returns the blocking category (`"malware"`, `"trackers"`, `"ads"`, `"custom"`),
+     * or `null` if the domain is allowed.
+     */
+    fun evaluateDomain(rawDomain: String): String? {
+        if (!store.isMasterEnabled) return null
+        ensureLoaded()
+
+        val domain = rawDomain.trim().trimEnd('.').lowercase(Locale.US)
+        if (domain.isEmpty()) return null
+
+        val whitelist = store.getWhitelistedDomains()
+        if (whitelist.isNotEmpty() && matchesDomainOrParent(domain, whitelist)) {
+            return null
+        }
+
+        val blacklist = store.getBlacklistedDomains()
+        if (blacklist.isNotEmpty() && matchesDomainOrParent(domain, blacklist)) {
+            store.incrementBlockedCount()
+            return DnsShieldStore.CAT_CUSTOM
+        }
+
+        if (store.isMalwareEnabled && matchesDomainOrParent(domain, malwareDomains)) {
+            store.incrementBlockedCount()
+            return DnsShieldStore.CAT_MALWARE
+        }
+        if (store.isTrackersEnabled && matchesDomainOrParent(domain, trackersDomains)) {
+            store.incrementBlockedCount()
+            return DnsShieldStore.CAT_TRACKERS
+        }
+        if (store.isAdsEnabled && matchesDomainOrParent(domain, adsDomains)) {
+            store.incrementBlockedCount()
+            return DnsShieldStore.CAT_ADS
+        }
+        if (customDomains.isNotEmpty() && matchesDomainOrParent(domain, customDomains)) {
+            store.incrementBlockedCount()
+            return DnsShieldStore.CAT_CUSTOM
+        }
+
+        return null
+    }
+
+    private fun loadCategorySet(categoryId: String): Set<String> {
+        val syncedFile = store.syncedListFile(categoryId)
+        val result = HashSet<String>(4096)
+        try {
+            val stream = if (syncedFile.isFile && syncedFile.length() > 0L) {
+                syncedFile.inputStream()
+            } else {
+                appCtx.assets.open("blocklists/sentinel_${categoryId}.txt")
+            }
+            BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
+                var line = reader.readLine()
+                while (line != null) {
+                    val normalized = DnsShieldBlocklistNormalizer.normalizeLine(line)
+                    if (normalized != null) result.add(normalized)
+                    line = reader.readLine()
+                }
+            }
+        } catch (_: Exception) {}
+        return result
+    }
+
+    private fun loadCustomSets(): Set<String> {
+        val result = HashSet<String>()
+        for (source in store.getCustomSources()) {
+            if (!source.enabled) continue
+            val file = store.customListFile(source.id)
+            if (!file.isFile) continue
+            try {
+                file.bufferedReader(Charsets.UTF_8).use { reader ->
+                    var line = reader.readLine()
+                    while (line != null) {
+                        val normalized = DnsShieldBlocklistNormalizer.normalizeLine(line)
+                        if (normalized != null) result.add(normalized)
+                        line = reader.readLine()
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+        return result
+    }
+
+    companion object {
+        @Volatile
+        private var instance: DnsShieldEngine? = null
+
+        fun getInstance(context: Context): DnsShieldEngine =
+            instance ?: synchronized(this) {
+                instance ?: DnsShieldEngine(context).also { instance = it }
+            }
+
+        internal fun matchesDomainOrParent(domain: String, set: Set<String>): Boolean {
+            if (set.isEmpty()) return false
+            if (domain in set) return true
+            var dotIdx = domain.indexOf('.')
+            while (dotIdx >= 0 && dotIdx < domain.length - 1) {
+                val parent = domain.substring(dotIdx + 1)
+                if (parent in set) return true
+                dotIdx = domain.indexOf('.', dotIdx + 1)
+            }
+            return false
+        }
+    }
+}

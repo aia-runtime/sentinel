@@ -24,7 +24,7 @@ Alle Betriebsdaten verbleiben ausschließlich im privaten App-Speicher auf deine
 
 - App-spezifische Firewall-Regeln (*Erlauben*, *Blockieren*, *Nur im Vordergrund*) und Standard-Regeln
 - Lokale Verbindungs- und DNS-Block-Protokolle (automatisch lokal rotiert)
-- Lokale DNS-Filterlisten (mitgelieferte Werbe-, Tracker- und Malware-Listen sowie eigene Listen/Ausnahmen)
+- Lokale DNS-Filterlisten (GitHub-Edition: mitgelieferte Filterlisten sowie eigene Listen/Ausnahmen)
 - Lokaler Sensor-Verlauf (Kamera-/Mikrofon-Hinweise, sofern aktiviert)
 - App-Einstellungen (Sprache, Darstellung, Update-Kanal)
 
@@ -35,7 +35,7 @@ Du kannst alle lokalen Daten jederzeit direkt in der App unter **Einstellungen �
 Ab Werk stellt Sentinel **keinerlei Hintergrundverbindungen** her. Externe Dienste werden **ausschließlich** kontaktiert, wenn du selbst eine Aktion auslöst oder eine optionale Funktion aktivierst:
 
 1. **GitHub (`github.com`, `raw.githubusercontent.com`, `release-assets.githubusercontent.com`):**
-   - Nur wenn du manuell nach App-Updates suchst, die optionale automatische Update-Prüfung einschaltest oder manuell die 3 Standard-Blocklisten aktualisierst.
+   - Beim Öffnen dieser Datenschutzerklärung in der App sowie (ausschließlich GitHub-Edition) wenn du manuell nach App-Updates suchst, die optionale automatische Update-Prüfung einschaltest oder manuell Standard-Filterlisten aktualisierst.
    - Technisch bedingt werden dabei deine IP-Adresse und Standard-HTTPS-Header an GitHub, Inc. übermittelt. Es gilt die [GitHub-Datenschutzerklärung](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 2. **Verschlüsseltes DNS (DNS-over-HTTPS / DoH):**
    - Wenn du einen verschlüsselten DNS-Resolver (z. B. Cloudflare, Quad9 oder einen eigenen DoH-Server) aktivierst, gehen DNS-Anfragen direkt an diesen Anbieter.
@@ -43,8 +43,10 @@ Ab Werk stellt Sentinel **keinerlei Hintergrundverbindungen** her. Externe Diens
    - Wenn du das optionale Tor-Plugin aktivierst, wird der Datenverkehr ausgewählter Apps über das öffentliche Tor-Netzwerk geleitet.
 4. **WireGuard-VPN (WireGuard-Plugin):**
    - Wenn du eine eigene WireGuard-Konfiguration importierst, verbindet sich die App ausschließlich mit dem von dir eingetragenen WireGuard-Server.
-5. **Eigene Filterlisten-URLs (AdBlock-Plugin):**
+5. **Eigene Filterlisten-URLs (DNS Shield, GitHub-Edition):**
    - Wenn du eigene HTTPS-Filterlisten einträgst, lädt Sentinel diese direkt von den von dir angegebenen Servern.
+6. **Freiwillige Projektunterstützung (Google-Play-Edition):**
+   - Freiwillige Einmal- oder monatliche Unterstützungen in der Google-Play-Edition werden ausschließlich über Google Play Billing abgewickelt. Sentinel erhält keinerlei Zahlungsdaten.
 
 ## 5. Erklärung der Android-Berechtigungen
 
@@ -55,7 +57,7 @@ Sentinel fordert nur Berechtigungen an, die für den lokalen Schutz technisch er
 - **`PACKAGE_USAGE_STATS` (optional):** Erkennt lokal, welche App gerade im Vordergrund ist (für *Nur-im-Vordergrund*-Regeln und Kamera-/Mikrofon-Warnungen).
 - **`CAMERA` (optional):** Wird lokal nur zum Scannen von WireGuard-QR-Codes oder zur Kamera-Statusprüfung genutzt. Es werden keine Bilder oder Videos gespeichert oder übertragen.
 - **`POST_NOTIFICATIONS`:** Zeigt lokale Firewall-, Tracker-, Sensor- und optionale Update-Benachrichtigungen an.
-- **`REQUEST_INSTALL_PACKAGES` (optional):** Nur für die Installation einer von dir bestätigten, kryptografisch geprüften Sentinel-APK von GitHub Releases.
+- **`REQUEST_INSTALL_PACKAGES` (nur GitHub-Edition, optional):** Ausschließlich für die Installation einer von dir bestätigten, kryptografisch geprüften Sentinel-APK von GitHub Releases. In der Google-Play-Edition ist diese Berechtigung nicht enthalten.
 - **`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`:** Erkennt Netzwerkwechsel und prüft lokal die WLAN-DNS-Integrität.
 - **`RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`:** Hält die lokale Firewall im Hintergrund und nach Neustarts zuverlässig aktiv.
 
