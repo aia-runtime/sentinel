@@ -2,7 +2,7 @@
 
 Official Starter Template for building third-party **Sentinel Android** Community Plugins.
 
-Repository: `https://github.com/aia-runtime/sentinel` (`sentinel-example-plugin/`)
+Repository: `https://github.com/aia-runtime/sentinel` (`plugins/sentinel-example-plugin/`)
 
 ---
 
@@ -63,8 +63,28 @@ This repository provides a complete, runnable Android Studio project demonstrati
    - `SettingsNotificationExtensionProvider`: Allows paired & enabled plugins that emit notifications to contribute their configuration row to *Settings -> Notifications* (automatically hidden when unpaired).
    - `PluginLifecycleListener`: Notifies plugins immediately on `onPluginPaired` / `onPluginUnpaired` so background monitors stop fail-closed.
 
-5. **Sentinel Integration:**
-   Install this APK on the same device as Sentinel. Open **Sentinel -> Plugins -> Manage Plugins -> Discover**, tap **Pair**, and launch the plugin directly from the Plugins screen.
+5. **Trust, Zero-Upload Policy & External Updates (`AndroidManifest.xml`):**
+   - **Trust-On-First-Use (TOFU) & Signature-Drift Protection:** When a user pairs an external plugin APK, Sentinel displays its package name, developer, and SHA-256 signing certificate fingerprint and pins that certificate. If the installed APK's certificate ever changes, Sentinel refuses to bind and unpairs the plugin fail-closed.
+   - **Zero-Upload by Default:** Every paired external plugin APK is automatically blocked from all network access (`MODE_BLOCK`) in Sentinel's firewall. Plugins that legitimately require network access must declare `NETWORK_DIRECTION` (`download`, `upload`, or `both`) and a mandatory English explanation `NETWORK_REASON_EN` (plus optional `DE`/`FR`/`ES`). Users can only approve network access explicitly inside Sentinel's host-controlled security bar in the plugin screen.
+   - **Optional External Updates (GitHub Edition only):** Plugins may declare `UPDATE_MANIFEST_URL` (public HTTPS URL), `UPDATE_PLUGIN_ID`, and optionally `UPDATE_CERT_SHA256` (cross-checked against the installed signing cert during pairing). Sentinel verifies downloaded APKs fail-closed against both SHA-256 and the pinned signing certificate.
+   ```xml
+   <!-- Optional: External plugin updates (HTTPS manifest JSON) -->
+   <meta-data android:name="de.alkhemeia.sentinel.plugin.UPDATE_MANIFEST_URL"
+              android:value="https://example.com/updates/plugins-manifest.json" />
+   <meta-data android:name="de.alkhemeia.sentinel.plugin.UPDATE_PLUGIN_ID"
+              android:value="my-plugin" />
+   <meta-data android:name="de.alkhemeia.sentinel.plugin.UPDATE_CERT_SHA256"
+              android:value="AA:BB:...:FF" />
+
+   <!-- Optional: Required ONLY if the plugin needs Core-approved network access -->
+   <meta-data android:name="de.alkhemeia.sentinel.plugin.NETWORK_DIRECTION"
+              android:value="download" />
+   <meta-data android:name="de.alkhemeia.sentinel.plugin.NETWORK_REASON_EN"
+              android:value="Downloads signed filter lists over HTTPS." />
+   ```
+
+6. **Sentinel Integration:**
+   Install this APK on the same device as Sentinel. Open **Sentinel -> Plugins -> Manage Plugins -> Discover**, tap **Pair**, confirm the Trust Dialog, and launch the plugin directly from the Plugins screen.
 
 ## Quickstart (Build & Test)
 

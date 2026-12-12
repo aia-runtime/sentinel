@@ -101,6 +101,16 @@ class SamplePluginService : Service() {
             }
             return buildNotificationSettingsJson()
         }
+
+        /**
+         * Optional DNS filtering hook: return false when this plugin does not filter DNS queries.
+         */
+        override fun isDnsFilterActive(): Boolean = false
+
+        /**
+         * Optional DNS domain evaluation: return an empty string to allow the domain.
+         */
+        override fun evaluateDnsDomain(domain: String?, packageName: String?): String = ""
     }
 
     private fun buildNotificationSettingsJson(): String {

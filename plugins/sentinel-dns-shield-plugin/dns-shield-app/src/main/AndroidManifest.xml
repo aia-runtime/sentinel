@@ -43,6 +43,27 @@
             <meta-data
                 android:name="de.alkhemeia.sentinel.plugin.VERSION"
                 android:value="1.0.0" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.UPDATE_MANIFEST_URL"
+                android:value="https://raw.githubusercontent.com/aia-runtime/sentinel/main/plugins/manifest.json" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.UPDATE_PLUGIN_ID"
+                android:value="dns-shield" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.NETWORK_DIRECTION"
+                android:value="download" />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.NETWORK_REASON_EN"
+                android:value="Optional download of curated DNS filter lists from GitHub and user-added HTTPS filter lists. No user data is uploaded." />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.NETWORK_REASON_DE"
+                android:value="Optionaler Download kuratierter DNS-Filterlisten von GitHub sowie eigener HTTPS-Filterlisten. Es werden keine Nutzerdaten hochgeladen." />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.NETWORK_REASON_FR"
+                android:value="Téléchargement facultatif de listes de filtres DNS depuis GitHub et de listes HTTPS personnalisées. Aucune donnée utilisateur n'est envoyée." />
+            <meta-data
+                android:name="de.alkhemeia.sentinel.plugin.NETWORK_REASON_ES"
+                android:value="Descarga opcional de listas de filtros DNS desde GitHub y listas HTTPS personalizadas. No se suben datos del usuario." />
         </service>
 
         <service

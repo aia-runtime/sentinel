@@ -42,6 +42,33 @@
             <meta-data
                 android:name="de.alkhemeia.sentinel.plugin.VERSION"
                 android:value="1.0.0" />
+
+            <!--
+                Optional: External plugin updates (GitHub Edition only; verified via SHA-256 + pinned signing cert).
+                <meta-data
+                    android:name="de.alkhemeia.sentinel.plugin.UPDATE_MANIFEST_URL"
+                    android:value="https://example.com/updates/plugins-manifest.json" />
+                <meta-data
+                    android:name="de.alkhemeia.sentinel.plugin.UPDATE_PLUGIN_ID"
+                    android:value="example-plugin" />
+                <meta-data
+                    android:name="de.alkhemeia.sentinel.plugin.UPDATE_CERT_SHA256"
+                    android:value="AA:BB:CC:..." />
+            -->
+
+            <!--
+                Optional: Zero-Upload Policy — External plugins are blocked from network access by default.
+                Only declare these if your plugin genuinely requires network access (English reason is mandatory):
+                <meta-data
+                    android:name="de.alkhemeia.sentinel.plugin.NETWORK_DIRECTION"
+                    android:value="download" />
+                <meta-data
+                    android:name="de.alkhemeia.sentinel.plugin.NETWORK_REASON_EN"
+                    android:value="Downloads updates over HTTPS." />
+                <meta-data
+                    android:name="de.alkhemeia.sentinel.plugin.NETWORK_REASON_DE"
+                    android:value="Lädt Updates per HTTPS herunter." />
+            -->
         </service>
 
     </application>
