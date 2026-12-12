@@ -31,4 +31,20 @@
     <string name="dns_shield_whitelist_header">Erlaubte Domains (Whitelist)</string>
     <string name="dns_shield_blacklist_header">Blockierte Domains (Blacklist)</string>
     <string name="dns_shield_reset_exceptions">Alle Ausnahmen zurücksetzen</string>
+    <string name="dns_shield_tab_data_value">Datenwert</string>
+    <string name="dns_shield_dv_title">Geschätzter Daten- &amp; Werbewert</string>
+    <string name="dns_shield_dv_subtitle">Nach Werbe- &amp; Tracker-Anbietern gruppiert (blockiert vs. erlaubt)</string>
+    <string name="dns_shield_dv_protected">Geschützt (blockiert)</string>
+    <string name="dns_shield_dv_exposed">Abgeflossen (erlaubt)</string>
+    <string name="dns_shield_dv_saved">Eingespartes Datenvolumen</string>
+    <string name="dns_shield_dv_filter_section">Filter &amp; Zeitraum</string>
+    <string name="dns_shield_dv_all">Alle</string>
+    <string name="dns_shield_dv_today">Heute</string>
+    <string name="dns_shield_dv_7d">7 Tage</string>
+    <string name="dns_shield_dv_30d">30 Tage</string>
+    <string name="dns_shield_dv_vendors">Top-Anbieter &amp; Domains</string>
+    <string name="dns_shield_dv_empty">Noch keine Tracker- oder Werbeanfragen erfasst.</string>
+    <string name="dns_shield_dv_row_meta_fmt">Blockiert: %1$d · Erlaubt: %2$d · Gespart: %3$s</string>
+    <string name="dns_shield_dv_disclaimer">Grobe Schätzung auf Basis typischer eCPM- &amp; Datenökonomie-Durchschnitte (inkl. 2s-Retry-Dämpfung).</string>
+    <string name="dns_shield_dv_reset">Statistik zurücksetzen</string>
 </resources>

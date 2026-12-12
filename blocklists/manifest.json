@@ -23,5 +23,13 @@
       "byte_size": 3198699,
       "updated_at": "2026-12-06T15:35:13Z"
     }
+  },
+  "vendors": {
+    "file": "vendors.json",
+    "sha256": "7916b6bc7ab369c1fc9ab37dab0a74e05d262a7453874841ba0645fc26239e84",
+    "vendor_count": 47,
+    "domain_count": 156,
+    "byte_size": 6867,
+    "updated_at": "2026-12-06T15:35:13Z"
   }
 }

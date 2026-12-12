@@ -97,6 +97,7 @@ class DnsShieldEngine(context: Context) {
 
         val whitelist = store.getWhitelistedDomains()
         if (whitelist.isNotEmpty() && matchesDomainOrParent(domain, whitelist)) {
+            observeCategoryIfMatched(domain, wasBlocked = false)
             return null
         }
 
@@ -110,13 +111,23 @@ class DnsShieldEngine(context: Context) {
             store.incrementBlockedCount()
             return DnsShieldStore.CAT_MALWARE
         }
-        if (store.isTrackersEnabled && matchesDomainOrParent(domain, trackersDomains)) {
-            store.incrementBlockedCount()
-            return DnsShieldStore.CAT_TRACKERS
+        if (matchesDomainOrParent(domain, trackersDomains)) {
+            if (store.isTrackersEnabled) {
+                store.incrementBlockedCount()
+                recordDataValue(domain, DnsShieldStore.CAT_TRACKERS, wasBlocked = true)
+                return DnsShieldStore.CAT_TRACKERS
+            } else {
+                recordDataValue(domain, DnsShieldStore.CAT_TRACKERS, wasBlocked = false)
+            }
         }
-        if (store.isAdsEnabled && matchesDomainOrParent(domain, adsDomains)) {
-            store.incrementBlockedCount()
-            return DnsShieldStore.CAT_ADS
+        if (matchesDomainOrParent(domain, adsDomains)) {
+            if (store.isAdsEnabled) {
+                store.incrementBlockedCount()
+                recordDataValue(domain, DnsShieldStore.CAT_ADS, wasBlocked = true)
+                return DnsShieldStore.CAT_ADS
+            } else {
+                recordDataValue(domain, DnsShieldStore.CAT_ADS, wasBlocked = false)
+            }
         }
         if (customDomains.isNotEmpty() && matchesDomainOrParent(domain, customDomains)) {
             store.incrementBlockedCount()
@@ -124,6 +135,30 @@ class DnsShieldEngine(context: Context) {
         }
 
         return null
+    }
+
+    /** Classifies [rawDomain] against curated tracker/ad lists without blocking (for allowed-query observation). */
+    fun observeAllowedDomain(rawDomain: String) {
+        ensureLoaded()
+        val domain = rawDomain.trim().trimEnd('.').lowercase(Locale.US)
+        if (domain.isEmpty()) return
+        observeCategoryIfMatched(domain, wasBlocked = false)
+    }
+
+    private fun observeCategoryIfMatched(domain: String, wasBlocked: Boolean) {
+        when {
+            matchesDomainOrParent(domain, trackersDomains) ->
+                recordDataValue(domain, DnsShieldStore.CAT_TRACKERS, wasBlocked)
+            matchesDomainOrParent(domain, adsDomains) ->
+                recordDataValue(domain, DnsShieldStore.CAT_ADS, wasBlocked)
+        }
+    }
+
+    private fun recordDataValue(domain: String, category: String, wasBlocked: Boolean) {
+        try {
+            val resolved = DnsVendorResolver.getInstance(appCtx).resolve(domain)
+            DnsDataValueStatsStore.getInstance(appCtx).recordObservation(resolved, category, wasBlocked)
+        } catch (_: Exception) {}
     }
 
     private fun loadCategorySet(categoryId: String): Set<String> {

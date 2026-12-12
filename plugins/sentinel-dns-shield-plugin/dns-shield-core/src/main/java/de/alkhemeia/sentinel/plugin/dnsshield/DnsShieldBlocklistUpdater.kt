@@ -33,7 +33,7 @@ object DnsShieldBlocklistUpdater {
             val manifestBytes = downloadHttpsBytes("$MANIFEST_URL?t=${System.currentTimeMillis() / 1000L}", 512L * 1024L)
                 ?: return SyncResult(false, 0, "Manifest download failed")
             val json = JSONObject(String(manifestBytes, Charsets.UTF_8))
-            val listsObj = json.optJSONObject("lists") ?: json
+            val listsObj = json.optJSONObject("categories") ?: json.optJSONObject("lists") ?: json
             val categories = listOf(
                 DnsShieldStore.CAT_ADS to "ads.txt",
                 DnsShieldStore.CAT_TRACKERS to "trackers.txt",
@@ -50,6 +50,18 @@ object DnsShieldBlocklistUpdater {
                 if (!actualSha.equals(expectedSha, ignoreCase = true)) continue
                 store.syncedListFile(catId).writeBytes(data)
                 updated++
+            }
+            // Optional curated vendor map (vendors.json) with SHA-256 verification
+            val vendorsObj = json.optJSONObject("vendors")
+            if (vendorsObj != null && vendorsObj.optString("file") == "vendors.json") {
+                val expectedVendorSha = vendorsObj.optString("sha256", "").trim().lowercase(Locale.US)
+                if (expectedVendorSha.length == 64) {
+                    val vData = downloadHttpsBytes("$RAW_BASE/vendors.json?t=${System.currentTimeMillis() / 1000L}", 512L * 1024L)
+                    if (vData != null && sha256Hex(vData).equals(expectedVendorSha, ignoreCase = true)) {
+                        store.syncedVendorsFile().writeBytes(vData)
+                        DnsVendorResolver.getInstance(context).reload()
+                    }
+                }
             }
             if (updated > 0) {
                 store.lastSyncMs = System.currentTimeMillis()

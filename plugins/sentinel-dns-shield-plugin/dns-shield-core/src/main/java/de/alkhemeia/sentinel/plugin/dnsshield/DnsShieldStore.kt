@@ -220,6 +220,9 @@ class DnsShieldStore(context: Context) {
     fun syncedListFile(categoryId: String): File =
         File(syncedBlocklistDir(), "sentinel_${categoryId}.txt")
 
+    fun syncedVendorsFile(): File =
+        File(syncedBlocklistDir(), "sentinel_vendors.json")
+
     fun customListFile(sourceId: String): File =
         File(syncedBlocklistDir(), "custom_${sourceId}.txt")
 

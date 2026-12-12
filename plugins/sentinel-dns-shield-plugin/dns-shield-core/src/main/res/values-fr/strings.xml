@@ -31,4 +31,20 @@
     <string name="dns_shield_whitelist_header">Domaines autorisés</string>
     <string name="dns_shield_blacklist_header">Domaines bloqués</string>
     <string name="dns_shield_reset_exceptions">Réinitialiser les exceptions</string>
+    <string name="dns_shield_tab_data_value">Valeur</string>
+    <string name="dns_shield_dv_title">Valeur estimée des données et pubs</string>
+    <string name="dns_shield_dv_subtitle">Regroupé par fournisseurs (bloqués vs autorisés)</string>
+    <string name="dns_shield_dv_protected">Protégé (bloqué)</string>
+    <string name="dns_shield_dv_exposed">Exposé (autorisé)</string>
+    <string name="dns_shield_dv_saved">Données économisées</string>
+    <string name="dns_shield_dv_filter_section">Filtres et période</string>
+    <string name="dns_shield_dv_all">Tous</string>
+    <string name="dns_shield_dv_today">Aujourd\'hui</string>
+    <string name="dns_shield_dv_7d">7 jours</string>
+    <string name="dns_shield_dv_30d">30 jours</string>
+    <string name="dns_shield_dv_vendors">Principaux fournisseurs et domaines</string>
+    <string name="dns_shield_dv_empty">Aucune requête de suivi ou publicitaire enregistrée.</string>
+    <string name="dns_shield_dv_row_meta_fmt">Bloqués : %1$d · Autorisés : %2$d · Économisé : %3$s</string>
+    <string name="dns_shield_dv_disclaimer">Estimation basée sur les moyennes eCPM et de l\'économie des données (lissage 2 s).</string>
+    <string name="dns_shield_dv_reset">Réinitialiser les statistiques</string>
 </resources>

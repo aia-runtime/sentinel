@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "vendors": [
+    {
+      "id": "google",
+      "name": "Google",
+      "domains": [
+        "doubleclick.net",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "google-analytics.com",
+        "googletagmanager.com",
+        "googletagservices.com",
+        "app-measurement.com",
+        "crashlytics.com",
+        "admob.com",
+        "adservice.google.com",
+        "adsensecustomsearchads.com",
+        "2mdn.net",
+        "gvt1.com",
+        "gvt2.com"
+      ]
+    },
+    {
+      "id": "meta",
+      "name": "Meta",
+      "domains": [
+        "facebook.com",
+        "facebook.net",
+        "fbcdn.net",
+        "fbsbx.com",
+        "instagram.com",
+        "atdmt.com",
+        "liverail.com",
+        "whatsapp.net"
+      ]
+    },
+    {
+      "id": "amazon",
+      "name": "Amazon",
+      "domains": [
+        "amazon-adsystem.com",
+        "a2z.com",
+        "assoc-amazon.com",
+        "assoc-amazon.de",
+        "serving-sys.com",
+        "sizmek.com"
+      ]
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft",
+      "domains": [
+        "clarity.ms",
+        "bing.com",
+        "msn.com",
+        "live.com",
+        "adnxs.com",
+        "appnexus.com",
+        "xandr.com",
+        "appcenter.ms",
+        "vortex.data.microsoft.com"
+      ]
+    },
+    {
+      "id": "bytedance",
+      "name": "ByteDance / TikTok",
+      "domains": [
+        "tiktokv.com",
+        "tiktokcdn.com",
+        "tiktok.com",
+        "byteoversea.com",
+        "ibytedtos.com",
+        "isnssdk.com",
+        "muscdn.com",
+        "pangle-ads.com",
+        "pangleglobal.com"
+      ]
+    },
+    {
+      "id": "appsflyer",
+      "name": "AppsFlyer",
+      "domains": ["appsflyer.com", "appsflyersdk.com"]
+    },
+    {
+      "id": "adjust",
+      "name": "Adjust",
+      "domains": ["adjust.com", "adjust.io", "adjust.net.in", "adjust.world"]
+    },
+    {
+      "id": "branch",
+      "name": "Branch",
+      "domains": ["branch.io", "app.link"]
+    },
+    {
+      "id": "applovin",
+      "name": "AppLovin",
+      "domains": ["applovin.com", "applvn.com", "mopub.com"]
+    },
+    {
+      "id": "unity",
+      "name": "Unity Ads",
+      "domains": ["unity3d.com", "unityads.unity3d.com", "supersonicads.com", "ironsrc.com", "ironsrc.mobi"]
+    },
+    {
+      "id": "vungle",
+      "name": "Liftoff / Vungle",
+      "domains": ["vungle.com", "liftoff.io"]
+    },
+    {
+      "id": "criteo",
+      "name": "Criteo",
+      "domains": ["criteo.com", "criteo.net"]
+    },
+    {
+      "id": "taboola",
+      "name": "Taboola",
+      "domains": ["taboola.com", "taboolasyndication.com"]
+    },
+    {
+      "id": "outbrain",
+      "name": "Outbrain",
+      "domains": ["outbrain.com", "outbrainimg.com", "zemanta.com"]
+    },
+    {
+      "id": "yahoo",
+      "name": "Yahoo / Flurry",
+      "domains": ["flurry.com", "yahoo.com", "yimg.com", "oath.com", "verizonmedia.com", "brightroll.com"]
+    },
+    {
+      "id": "adobe",
+      "name": "Adobe",
+      "domains": ["omtrdc.net", "2o7.net", "demdex.net", "adobedtm.com", "everesttech.net", "tubemogul.com"]
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle / Moat",
+      "domains": ["moatads.com", "moatpixel.com", "bluekai.com", "addthis.com", "grapeshot.co.uk"]
+    },
+    {
+      "id": "salesforce",
+      "name": "Salesforce",
+      "domains": ["krxd.net", "exacttarget.com", "pardot.com"]
+    },
+    {
+      "id": "tradedesk",
+      "name": "The Trade Desk",
+      "domains": ["adsrvr.org", "thetradedesk.com"]
+    },
+    {
+      "id": "pubmatic",
+      "name": "PubMatic",
+      "domains": ["pubmatic.com"]
+    },
+    {
+      "id": "magnite",
+      "name": "Magnite / Rubicon",
+      "domains": ["rubiconproject.com", "spotxchange.com", "telaria.com"]
+    },
+    {
+      "id": "openx",
+      "name": "OpenX",
+      "domains": ["openx.net", "openx.com"]
+    },
+    {
+      "id": "indexexchange",
+      "name": "Index Exchange",
+      "domains": ["casalemedia.com", "indexww.com"]
+    },
+    {
+      "id": "x_twitter",
+      "name": "X (Twitter)",
+      "domains": ["ads-twitter.com", "t.co", "twitter.com", "x.com"]
+    },
+    {
+      "id": "snap",
+      "name": "Snap",
+      "domains": ["sc-static.net", "snapchat.com", "snapads.com"]
+    },
+    {
+      "id": "pinterest",
+      "name": "Pinterest",
+      "domains": ["pinimg.com", "pinterest.com"]
+    },
+    {
+      "id": "mixpanel",
+      "name": "Mixpanel",
+      "domains": ["mixpanel.com", "mxpnl.com"]
+    },
+    {
+      "id": "amplitude",
+      "name": "Amplitude",
+      "domains": ["amplitude.com"]
+    },
+    {
+      "id": "segment",
+      "name": "Twilio Segment",
+      "domains": ["segment.io", "segment.com"]
+    },
+    {
+      "id": "braze",
+      "name": "Braze",
+      "domains": ["braze.com", "braze.eu", "appboy.com"]
+    },
+    {
+      "id": "onesignal",
+      "name": "OneSignal",
+      "domains": ["onesignal.com"]
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "domains": ["sentry.io"]
+    },
+    {
+      "id": "bugsnag",
+      "name": "Bugsnag",
+      "domains": ["bugsnag.com"]
+    },
+    {
+      "id": "chartboost",
+      "name": "Chartboost",
+      "domains": ["chartboost.com"]
+    },
+    {
+      "id": "inmobi",
+      "name": "InMobi",
+      "domains": ["inmobi.com", "inmobicdn.net"]
+    },
+    {
+      "id": "digitalturbine",
+      "name": "Digital Turbine / Fyber",
+      "domains": ["fyber.com", "inner-active.mobi", "adcolony.com"]
+    },
+    {
+      "id": "smartadserver",
+      "name": "Equativ / SmartAdServer",
+      "domains": ["smartadserver.com", "sascdn.com"]
+    },
+    {
+      "id": "comscore",
+      "name": "Comscore",
+      "domains": ["scorecardresearch.com", "comscore.com"]
+    },
+    {
+      "id": "nielsen",
+      "name": "Nielsen",
+      "domains": ["imrworldwide.com", "nielsen.com", "exelator.com"]
+    },
+    {
+      "id": "samsung",
+      "name": "Samsung Ads",
+      "domains": ["samsungads.com", "samsungcloudsolution.com", "samsungqbe.com"]
+    },
+    {
+      "id": "huawei",
+      "name": "Huawei Ads",
+      "domains": ["hicloud.com", "dbankcloud.com", "dbankcdn.com"]
+    },
+    {
+      "id": "xiaomi",
+      "name": "Xiaomi / Miui",
+      "domains": ["miui.com", "xiaomi.net", "intl.xiaomi.com"]
+    },
+    {
+      "id": "yandex",
+      "name": "Yandex",
+      "domains": ["yandex.ru", "yandex.net", "mc.yandex.ru", "appmetrica.yandex.com"]
+    },
+    {
+      "id": "baidu",
+      "name": "Baidu",
+      "domains": ["baidu.com", "bdstatic.com", "baidustatic.com"]
+    },
+    {
+      "id": "teads",
+      "name": "Teads",
+      "domains": ["teads.tv"]
+    },
+    {
+      "id": "quantcast",
+      "name": "Quantcast",
+      "domains": ["quantserve.com", "quantcount.com"]
+    },
+    {
+      "id": "hotjar",
+      "name": "Hotjar / Contentsquare",
+      "domains": ["hotjar.com", "hotjar.io", "contentsquare.net"]
+    }
+  ]
+}

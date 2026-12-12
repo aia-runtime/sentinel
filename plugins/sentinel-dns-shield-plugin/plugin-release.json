@@ -1,0 +1,12 @@
+{
+  "id": "dns-shield",
+  "name": "DNS Shield",
+  "publishable": true,
+  "gradle_app_module": "dns-shield-app",
+  "gradle_test_tasks": [":dns-shield-core:testDebugUnitTest"],
+  "asset_name": "sentinel-dns-shield.apk",
+  "release_tag": "plugin-dns-shield-latest",
+  "release_title": "Sentinel Plugin: DNS Shield",
+  "version_code": 1,
+  "version_name": "1.0.0"
+}
