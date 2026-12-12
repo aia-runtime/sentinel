@@ -309,15 +309,18 @@ object DnsShieldUiBuilder {
                     .put("description", context.getString(R.string.dns_shield_dv_empty)),
             )
         } else {
+            val grandTotalVal = (snap.totalBlockedValue + snap.totalAllowedValue).coerceAtLeast(0.0)
             for (row in snap.rows) {
+                val share = if (grandTotalVal > 0.0) (row.totalValue / grandTotalVal).coerceIn(0.0, 1.0) else 0.0
                 val valStr = DnsDataValueStatsStore.formatCurrency(row.totalValue, locale)
                 val savedStr = DnsDataValueStatsStore.formatDataVolume(row.savedKb, locale)
                 vendorItems.put(JSONObject().apply {
-                    put("type", "row")
-                    put("icon", if (row.category == DnsShieldStore.CAT_ADS) "block" else "visibility_off")
-                    put("title", "${row.displayName}  ·  ~$valStr")
+                    put("type", "metric_pie_row")
+                    put("title", row.displayName)
                     put("subtitle", context.getString(R.string.dns_shield_dv_row_meta_fmt, row.rawBlocked, row.rawAllowed, savedStr))
-                    put("enabled", false)
+                    put("value", "~$valStr")
+                    put("share", share)
+                    put("accent", if (row.category == DnsShieldStore.CAT_ADS) "ads" else "primary")
                 })
             }
         }
@@ -390,8 +393,7 @@ object DnsShieldUiBuilder {
             })
             put(
                 JSONObject()
-                    .put("type", "info_banner")
-                    .put("style", "info")
+                    .put("type", "caption")
                     .put("text", context.getString(R.string.dns_shield_dv_disclaimer)),
             )
             if (snap.totalRawBlocked > 0L || snap.totalRawAllowed > 0L) {
