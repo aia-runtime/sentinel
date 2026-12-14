@@ -82,6 +82,12 @@ class DnsVendorResolverAndStatsTest {
         assertEquals(4L, reloadedSummary.totalRawBlocked)
         assertEquals(1L, reloadedSummary.totalRawAllowed)
         assertEquals(160L, reloadedSummary.totalSavedKb)
+        assertEquals(1, reloadedSummary.observedDays)
+
+        // Record another observation on the next day -> observedDays becomes 2
+        nowMs += 86_400_000L
+        reloaded.recordObservation(google, DnsShieldStore.CAT_ADS, wasBlocked = true)
+        assertEquals(2, reloaded.querySummary().observedDays)
 
         tmpDir.deleteRecursively()
     }
@@ -93,5 +99,16 @@ class DnsVendorResolverAndStatsTest {
         assertEquals("512 KB", DnsDataValueStatsStore.formatDataVolume(512L, Locale.US))
         assertEquals("2.0 MB", DnsDataValueStatsStore.formatDataVolume(2048L, Locale.US))
         assertEquals("1.50 GB", DnsDataValueStatsStore.formatDataVolume(1_572_864L, Locale.US))
+    }
+
+    @Test
+    fun uiBuilder_annualizedProjectionFollowsPeriodRules() {
+        val proj = DnsShieldUiBuilder.computeAnnualizedBlockedValue(
+            totalBlockedValue = 0.70,
+            totalRawRequests = 120L,
+            selectedPeriod = DnsDataValueStatsStore.PERIOD_7D,
+            observedDays = 7,
+        )
+        assertEquals(36.5, proj!!, 1e-6)
     }
 }

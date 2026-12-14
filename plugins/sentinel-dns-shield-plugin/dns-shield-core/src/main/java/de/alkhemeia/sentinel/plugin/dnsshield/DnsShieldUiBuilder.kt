@@ -5,8 +5,11 @@ import de.alkhemeia.sentinel.plugin.dnsshield.core.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
+import kotlin.math.roundToInt
 
 /**
  * Builds Sentinel's frameless Material 3 JSON UI layout (4 tabs: Overview, Data Value, Filter Lists, Exceptions)
@@ -86,34 +89,15 @@ object DnsShieldUiBuilder {
                 put("title", context.getString(R.string.dns_shield_categories_header))
                 put("items", JSONArray().apply {
                     put(JSONObject().apply {
-                        put("type", "switch")
-                        put("id", "${ACTION_TOGGLE_CATEGORY}_${DnsShieldStore.CAT_ADS}")
-                        put("action_id", "${ACTION_TOGGLE_CATEGORY}_${DnsShieldStore.CAT_ADS}")
-                        put("icon", "block")
-                        put("title", context.getString(R.string.dns_shield_cat_ads))
-                        put("subtitle", "${engine.getCategoryRuleCount(DnsShieldStore.CAT_ADS)} domains")
-                        put("checked", store.isAdsEnabled)
-                        put("enabled", isActive)
-                    })
-                    put(JSONObject().apply {
-                        put("type", "switch")
-                        put("id", "${ACTION_TOGGLE_CATEGORY}_${DnsShieldStore.CAT_TRACKERS}")
-                        put("action_id", "${ACTION_TOGGLE_CATEGORY}_${DnsShieldStore.CAT_TRACKERS}")
-                        put("icon", "visibility_off")
-                        put("title", context.getString(R.string.dns_shield_cat_trackers))
-                        put("subtitle", "${engine.getCategoryRuleCount(DnsShieldStore.CAT_TRACKERS)} domains")
-                        put("checked", store.isTrackersEnabled)
-                        put("enabled", isActive)
-                    })
-                    put(JSONObject().apply {
-                        put("type", "switch")
-                        put("id", "${ACTION_TOGGLE_CATEGORY}_${DnsShieldStore.CAT_MALWARE}")
-                        put("action_id", "${ACTION_TOGGLE_CATEGORY}_${DnsShieldStore.CAT_MALWARE}")
-                        put("icon", "security")
-                        put("title", context.getString(R.string.dns_shield_cat_malware))
-                        put("subtitle", "${engine.getCategoryRuleCount(DnsShieldStore.CAT_MALWARE)} domains")
-                        put("checked", store.isMalwareEnabled)
-                        put("enabled", isActive)
+                        put("type", "toggle_chip_grid")
+                        put("id", ACTION_TOGGLE_CATEGORY)
+                        put("action_id", ACTION_TOGGLE_CATEGORY)
+                        put("columns", 2)
+                        put("items", JSONArray().apply {
+                            put(chipItem(DnsShieldStore.CAT_ADS, context.getString(R.string.dns_shield_cat_ads), store.isAdsEnabled, isActive))
+                            put(chipItem(DnsShieldStore.CAT_TRACKERS, context.getString(R.string.dns_shield_cat_trackers), store.isTrackersEnabled, isActive))
+                            put(chipItem(DnsShieldStore.CAT_MALWARE, context.getString(R.string.dns_shield_cat_malware), store.isMalwareEnabled, isActive))
+                        })
                     })
                 })
             })
@@ -295,10 +279,63 @@ object DnsShieldUiBuilder {
         val snap = DnsDataValueStatsStore.getInstance(context)
             .querySummary(period = selectedDvPeriod, categoryFilter = selectedDvCategory, maxRows = 40)
 
+        val protectedCurrency = DnsDataValueStatsStore.formatCurrency(snap.totalBlockedValue, locale)
+        val exposedCurrency = DnsDataValueStatsStore.formatCurrency(snap.totalAllowedValue, locale)
+        val savedStr = DnsDataValueStatsStore.formatDataVolume(snap.totalSavedKb, locale)
+
+        val totalRequests = snap.totalRawBlocked + snap.totalRawAllowed
+        val protectionRate = if (totalRequests > 0L) {
+            ((snap.totalRawBlocked * 100.0) / totalRequests).roundToInt().coerceIn(0, 100)
+        } else {
+            null
+        }
+        val badgeText = if (protectionRate == null) {
+            context.getString(R.string.dns_shield_dv_badge_ready)
+        } else {
+            context.getString(R.string.dns_shield_dv_badge_protected_fmt, protectionRate)
+        }
+        val badgeStyle = when {
+            protectionRate == null -> "neutral"
+            protectionRate >= 70 -> "active"
+            protectionRate >= 30 -> "warning"
+            else -> "error"
+        }
+
+        val annualized = computeAnnualizedBlockedValue(
+            totalBlockedValue = snap.totalBlockedValue,
+            totalRawRequests = totalRequests,
+            selectedPeriod = selectedDvPeriod,
+            observedDays = snap.observedDays,
+        )
+
         val detailRows = JSONArray().apply {
-            put(JSONObject().put("label", context.getString(R.string.dns_shield_dv_protected)).put("value", "${DnsDataValueStatsStore.formatCurrency(snap.totalBlockedValue, locale)} (${snap.totalRawBlocked})"))
-            put(JSONObject().put("label", context.getString(R.string.dns_shield_dv_exposed)).put("value", "${DnsDataValueStatsStore.formatCurrency(snap.totalAllowedValue, locale)} (${snap.totalRawAllowed})"))
-            put(JSONObject().put("label", context.getString(R.string.dns_shield_dv_saved)).put("value", DnsDataValueStatsStore.formatDataVolume(snap.totalSavedKb, locale)))
+            put(
+                JSONObject()
+                    .put("label", context.getString(R.string.dns_shield_dv_protected_simple))
+                    .put("label_advanced", context.getString(R.string.dns_shield_dv_protected))
+                    .put("value", protectedCurrency)
+                    .put("value_advanced", "$protectedCurrency (${snap.totalRawBlocked})"),
+            )
+            put(
+                JSONObject()
+                    .put("label", context.getString(R.string.dns_shield_dv_exposed_simple))
+                    .put("label_advanced", context.getString(R.string.dns_shield_dv_exposed))
+                    .put("value", exposedCurrency)
+                    .put("value_advanced", "$exposedCurrency (${snap.totalRawAllowed})"),
+            )
+            put(
+                JSONObject()
+                    .put("label", context.getString(R.string.dns_shield_dv_saved_simple))
+                    .put("label_advanced", context.getString(R.string.dns_shield_dv_saved))
+                    .put("value", savedStr),
+            )
+            if (annualized != null) {
+                put(
+                    JSONObject()
+                        .put("label", context.getString(R.string.dns_shield_dv_projection))
+                        .put("value", "~${DnsDataValueStatsStore.formatCurrency(annualized, locale)}"),
+                )
+            }
         }
 
         val vendorItems = JSONArray()
@@ -306,18 +343,19 @@ object DnsShieldUiBuilder {
             vendorItems.put(
                 JSONObject()
                     .put("type", "empty_state")
-                    .put("description", context.getString(R.string.dns_shield_dv_empty)),
+                    .put("description", context.getString(R.string.dns_shield_dv_empty_simple))
+                    .put("description_advanced", context.getString(R.string.dns_shield_dv_empty)),
             )
         } else {
             val grandTotalVal = (snap.totalBlockedValue + snap.totalAllowedValue).coerceAtLeast(0.0)
             for (row in snap.rows) {
                 val share = if (grandTotalVal > 0.0) (row.totalValue / grandTotalVal).coerceIn(0.0, 1.0) else 0.0
                 val valStr = DnsDataValueStatsStore.formatCurrency(row.totalValue, locale)
-                val savedStr = DnsDataValueStatsStore.formatDataVolume(row.savedKb, locale)
+                val rowSavedStr = DnsDataValueStatsStore.formatDataVolume(row.savedKb, locale)
                 vendorItems.put(JSONObject().apply {
                     put("type", "metric_pie_row")
                     put("title", row.displayName)
-                    put("subtitle", context.getString(R.string.dns_shield_dv_row_meta_fmt, row.rawBlocked, row.rawAllowed, savedStr))
+                    put("subtitle", context.getString(R.string.dns_shield_dv_row_meta_fmt, row.rawBlocked, row.rawAllowed, rowSavedStr))
                     put("value", "~$valStr")
                     put("share", share)
                     put("accent", if (row.category == DnsShieldStore.CAT_ADS) "ads" else "primary")
@@ -330,9 +368,9 @@ object DnsShieldUiBuilder {
                 put("type", "protection_header")
                 put("icon", "analytics")
                 put("title", context.getString(R.string.dns_shield_dv_title))
-                put("subtitle", context.getString(R.string.dns_shield_dv_subtitle))
-                put("badge_text", DnsDataValueStatsStore.formatCurrency(snap.totalBlockedValue, locale))
-                put("badge_style", if (snap.totalRawBlocked > 0L) "active" else "neutral")
+                put("description", context.getString(R.string.dns_shield_dv_description))
+                put("badge_text", badgeText)
+                put("badge_style", badgeStyle)
                 put("detail_rows", detailRows)
             })
             val isCustomRange = selectedDvPeriod.startsWith("range:")
@@ -394,7 +432,8 @@ object DnsShieldUiBuilder {
             put(
                 JSONObject()
                     .put("type", "caption")
-                    .put("text", context.getString(R.string.dns_shield_dv_disclaimer)),
+                    .put("text", context.getString(R.string.dns_shield_dv_disclaimer_simple))
+                    .put("text_advanced", context.getString(R.string.dns_shield_dv_disclaimer)),
             )
             if (snap.totalRawBlocked > 0L || snap.totalRawAllowed > 0L) {
                 put(JSONObject().apply {
@@ -425,6 +464,46 @@ object DnsShieldUiBuilder {
             put("selected", selected)
             put("enabled", enabled)
         }
+
+    private const val MIN_REQUESTS_FOR_PROJECTION = 50L
+    private const val MILLIS_PER_DAY = 86_400_000L
+
+    internal fun computeAnnualizedBlockedValue(
+        totalBlockedValue: Double,
+        totalRawRequests: Long,
+        selectedPeriod: String,
+        observedDays: Int,
+    ): Double? {
+        if (totalBlockedValue <= 0.0 || totalRawRequests < MIN_REQUESTS_FOR_PROJECTION) return null
+        val basisDays = when {
+            selectedPeriod == DnsDataValueStatsStore.PERIOD_7D -> 7.0
+            selectedPeriod == DnsDataValueStatsStore.PERIOD_30D -> 30.0
+            selectedPeriod == DnsDataValueStatsStore.PERIOD_ALL -> if (observedDays >= 2) observedDays.toDouble() else return null
+            DnsDataValueStatsStore.parseCustomRange(selectedPeriod) != null -> {
+                val span = customRangeSpanDays(selectedPeriod) ?: return null
+                if (span < 3L) return null
+                span.toDouble()
+            }
+            else -> return null
+        }
+        return totalBlockedValue * (365.0 / basisDays)
+    }
+
+    private fun customRangeSpanDays(period: String): Long? {
+        val range = DnsDataValueStatsStore.parseCustomRange(period) ?: return null
+        return try {
+            val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                timeZone = TimeZone.getTimeZone("UTC")
+                isLenient = false
+            }
+            val start = fmt.parse(range.first)?.time ?: return null
+            val end = fmt.parse(range.second)?.time ?: return null
+            if (end < start) return null
+            ((end - start) / MILLIS_PER_DAY) + 1L
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     fun handleUserAction(context: Context, actionId: String, payloadJson: String): String {
         val store = DnsShieldStore(context)

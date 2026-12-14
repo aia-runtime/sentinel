@@ -51,6 +51,7 @@ class DnsDataValueStatsStore(
         val totalRawAllowed: Long,
         val totalSavedKb: Long,
         val rows: List<VendorAggregateRow>,
+        val observedDays: Int = 0,
     )
 
     private data class BucketEntry(
@@ -154,14 +155,17 @@ class DnsDataValueStatsStore(
         var totalRawBlocked = 0L
         var totalRawAllowed = 0L
         var totalSavedKb = 0L
+        var observedDays = 0
 
         synchronized(buckets) {
             for ((dayKey, dayMap) in buckets) {
                 if (cutoffDayKey != null && dayKey < cutoffDayKey) continue
                 if (endDayKey != null && dayKey > endDayKey) continue
+                var matchedInDay = false
                 for (entry in dayMap.values) {
                     if (categoryFilter == FILTER_ADS && entry.category != DnsShieldStore.CAT_ADS) continue
                     if (categoryFilter == FILTER_TRACKERS && entry.category != DnsShieldStore.CAT_TRACKERS) continue
+                    matchedInDay = true
 
                     val unitValue = unitValueFor(entry.category)
                     val unitKb = savedKbFor(entry.category)
@@ -196,6 +200,7 @@ class DnsDataValueStatsStore(
                         }
                     }
                 }
+                if (matchedInDay) observedDays++
             }
         }
 
@@ -230,6 +235,7 @@ class DnsDataValueStatsStore(
             totalRawAllowed = totalRawAllowed,
             totalSavedKb = totalSavedKb,
             rows = sortedRows,
+            observedDays = observedDays,
         )
     }
 
