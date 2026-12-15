@@ -59,6 +59,7 @@ Sentinel demande uniquement les autorisations nécessaires à ses fonctions loca
 - **`POST_NOTIFICATIONS` :** Affiche les notifications locales du pare-feu, des traceurs, des capteurs et des mises à jour facultatives.
 - **`REQUEST_INSTALL_PACKAGES` (édition GitHub uniquement, facultatif) :** Uniquement pour installer une mise à jour APK Sentinel vérifiée depuis GitHub Releases après votre confirmation. Non demandée dans l'édition Google Play.
 - **`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE` :** Détecte les changements de réseau et vérifie localement l'intégrité DNS du Wi-Fi.
+- **`ACCESS_LOCAL_NETWORK` (Android 17+, facultatif) :** Utilisée uniquement pour acheminer le trafic de vos applications autorisées vers les appareils de votre réseau Wi-Fi local (routeurs, imprimantes ou NAS) via le VPN en tunnel complet. Sentinel n'effectue aucun scan du réseau local, aucune prise d'empreinte d'appareil et ne transmet jamais de données réseau locales à des tiers.
 - **`RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` :** Maintient le pare-feu local actif en arrière-plan et après un redémarrage.
 
 ## 6. Vos droits selon le RGPD

@@ -59,6 +59,7 @@ Sentinel solicita únicamente los permisos necesarios para sus funciones locales
 - **`POST_NOTIFICATIONS`:** Muestra notificaciones locales de cortafuegos, rastreadores, sensores y actualizaciones opcionales.
 - **`REQUEST_INSTALL_PACKAGES` (solo edición GitHub, opcional):** Solo para instalar actualizaciones APK verificadas de Sentinel descargadas desde GitHub Releases tras tu confirmación. No se solicita en la edición Google Play.
 - **`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`:** Detecta cambios de red y verifica localmente la integridad DNS del Wi-Fi.
+- **`ACCESS_LOCAL_NETWORK` (Android 17+, opcional):** Se utiliza únicamente para reenviar el tráfico de tus aplicaciones permitidas a dispositivos de tu red Wi-Fi local (como routers, impresoras o sistemas NAS) a través de la VPN de túnel completo. Sentinel no realiza escaneos de red local ni huellas digitales de dispositivos y nunca transmite datos de la red local a terceros.
 - **`RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`:** Mantiene el cortafuegos local activo en segundo plano y tras reiniciar el dispositivo.
 
 ## 6. Tus derechos según el RGPD

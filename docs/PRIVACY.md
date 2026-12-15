@@ -59,6 +59,7 @@ Sentinel requests only permissions strictly required for its local security feat
 - **`POST_NOTIFICATIONS`:** Displays local firewall, tracker, sensor, and opt-in update notifications.
 - **`REQUEST_INSTALL_PACKAGES` (GitHub Edition only, optional):** Used only when you explicitly confirm installing a verified Sentinel APK update downloaded from GitHub Releases. Not requested in the Google Play Edition.
 - **`ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_MULTICAST_STATE`:** Detects network switches and local Wi-Fi DNS integrity checks.
+- **`ACCESS_LOCAL_NETWORK` (Android 17+, optional):** Used solely to forward traffic from your allowed apps to devices on your local Wi-Fi network (such as routers, printers, or NAS systems) through the Full-Tunnel VPN. Sentinel performs no local network scanning, no device fingerprinting, and never transmits local network data to third parties.
 - **`RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`:** Keeps the local firewall active reliably in the background and after device restarts.
 
 ## 6. Your Rights under GDPR
