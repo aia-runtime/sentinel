@@ -39,28 +39,35 @@ This repository provides a complete, runnable Android Studio project demonstrati
    The service implements `ISentinelPluginService.Stub`, returning JSON-encoded Material 3 UI schemas via `getScreenLayoutJson()`, handling user interactions via `onUserAction(actionId, payloadJson)`, returning `"{}"` from `getPluginDiagnosticsJson()` (third-party community plugins never report diagnostics), and optionally contributing structured notification settings via `getNotificationSettingsJson()` and `onNotificationSettingChanged(groupId, field, value)` (rendered in Sentinel's generic `PluginNotificationSettingsSheet` under *Settings -> Notifications*).
 
 3. **Frameless Material 3 UI Schema Components:**
-   - `protection_header`: Renders a `SentinelProtectionHeader` with status badge, optional master switch, and `detail_rows`.
+   - `protection_header`: Renders a `SentinelProtectionHeader` with status badge (`badge_text`, `badge_style`), optional full-width body `description` (supports `description_advanced`, no 2-line truncation), optional interactive badge (`badge_icon`, `badge_action_id`, `badge_payload`), and `detail_rows`.
    - `category_section` / `category_group`: Frameless section with `SentinelCategoryHeader` and nested `items`.
-   - `tabs`: Multi-tab navigation bar (`SentinelTabRow`) with per-tab `label`, optional `icon`, optional `badge_count`, and nested `components`.
-   - `toggle_chip_grid`: Compact multi-column toggle chip grid (`columns: 1..3`, `items: [{id, label, icon, selected, enabled}]`) sending `{"item_id": "...", "selected": true/false}`.
+   - `tabs`: Multi-tab navigation bar (`SentinelTabRow`) with per-tab `label`, optional `icon`, optional `badge_count`, and nested `components`. Tab labels are automatically sanitized and truncated by Sentinel Core to **16 characters** (including trailing `…`), with an additional `160.dp` visual cap for scrollable tabs.
+   - `toggle_chip_grid`: Compact multi-column toggle chip grid (`columns: 1..4`, `items: [{id, label, icon, selected, enabled}]`) sending `{"item_id": "...", "selected": true/false}`.
+   - `dropdown`: Compact dropdown selector with `items: [{id, label, icon, selected, host_action}]` sending `{"item_id": "...", "selected_id": "..."}`.
+   - `dropdown_row`: Horizontal row of equal-width `dropdown` selectors with `items` (or `dropdowns`) containing nested `dropdown` objects (each with its own `action_id` and `items`).
+   - `compact_pill_toggle`: Single-row title with an interactive pill toggle on the right (`checked`, `active_label`, `inactive_label`, `active_icon`, `inactive_icon`).
+   - `metric_pie_row`: Compact analytics row with a proportional mini pie chart (`title`, `subtitle`, `value`, `share: 0.0..1.0`, `accent: "primary" | "ads" | "error"`).
+   - `action_list_row`: List row with status pill (`badge_text`, `badge_style`), optional `error_detail`, main click action, and trailing icon action (`trailing_icon`, `trailing_action_id`, `trailing_host_action`).
    - `collapsible_section`: Expandable section with `title`, optional `badge_count`, `expanded` default, and nested `components`/`items`.
    - `progress_bar`: `LinearProgressIndicator` with `progress` (`0.0..1.0`) and optional `label`.
-   - `button`: Full-width Material 3 `Button` or `OutlinedButton` (`style: "primary" | "outlined"`) with `action_id` and optional `host_action`.
+   - `button`: Full-width Material 3 `Button` or `OutlinedButton` (`style: "primary" | "outlined" | "destructive"`) with `action_id` and optional `host_action`.
    - `row` / `clickable_row`: Interactive `SentinelPreferenceClickableRow` with optional `trailing_icon` and `host_action`.
    - `switch`: Interactive `SentinelPreferenceSwitchRow` with optional `host_action` (triggered when enabling requires a host permission dialog).
    - `app_row`: Displays an installed Android app with its icon, localized label, subtitle, and click action (`action_id` or `host_action`).
    - `empty_state`: Subtle flat empty-state banner (`SentinelEmptyStateBanner`).
+   - `caption` / `footnote`: Muted secondary footnote text (supports `text_advanced`).
    - `badge`: Status badge (`SentinelStatusBadge`) with `style: "active" | "warning" | "error" | "primary"`.
    - `divider`: Standard `SentinelItemDivider`.
-   - Supported icon identifiers include `shield`, `security`, `sensors`, `videocam`, `mic`, `wifi`, `vpn_key`, `notifications`, `notifications_off`, `volume_up`, `build`, `extension`, `refresh`, `edit`, `delete`, `copy`, `info`, `warning`, `check`, `public`, `language`, `file`, `image`, `qr_code`.
-   - Simple & Advanced Mode adaptation: Every text field (`title`, `subtitle`, `label`, `description`, `badge_text`, `value`, plus `host_action` dialog texts) supports an optional `*_advanced` override (falling back to Simple when omitted). Any component, tab, chip, or `detail_rows` item may declare `"visibility": "all" | "advanced_only" | "simple_only"`.
+   - Supported icon identifiers include `shield`, `security`, `sensors`, `videocam`, `mic`, `wifi`, `vpn_key`, `notifications`, `notifications_off`, `volume_up`, `build`, `extension`, `refresh`, `edit`, `delete`, `copy`, `info`, `warning`, `check`, `public`, `language`, `file`, `image`, `qr_code`, `analytics`, `filter_alt`, `date_range`, `block`, `tune`, `link`, `folder_open`, `add_circle`.
+   - Simple & Advanced Mode adaptation: Every text field (`title`, `subtitle`, `description`, `label`, `text`, `badge_text`, `value`, plus `host_action` dialog texts) supports an optional `*_advanced` override (falling back to Simple when omitted). Any component, tab, chip, or `detail_rows` item may declare `"visibility": "all" | "advanced_only" | "simple_only"`.
    - Live polling: Set `"refresh_interval_ms": 1000` at the root JSON object to automatically refresh `getScreenLayoutJson()` while the plugin screen is open.
-   - `host_action` bridges: Native host capabilities such as `clipboard_copy`, `dialog_input`, `dialog_confirm` (supports optional `payload` JSON forwarded on confirm), `dialog_select`, `open_app_detail`, `request_usage_stats_permission`, `open_oem_power_settings`, `pick_text_file`, `pick_qr_image`, and `scan_qr_camera`.
+   - `host_action` bridges: Native host capabilities such as `clipboard_copy`, `dialog_input` (supports optional `multiline: true`), `dialog_confirm` (supports optional `payload` JSON forwarded on confirm), `dialog_select`, `dialog_date_range`, `open_app_detail`, `request_usage_stats_permission`, `open_oem_power_settings`, `pick_text_file`, `pick_blocklist_files`, `pick_qr_image`, and `scan_qr_camera`.
 
 4. **Embedded Official Plugin Extension Contracts (`:core-api`):**
    - `DnsFilterPluginProvider`: Neutral Layer-2 DNS domain filtering hook queried strictly for paired & enabled plugins.
    - `LiveLogExtensionProvider`: Allows paired & enabled plugins to contribute both filter chips and normalized `PluginLiveLogEntry` records to Sentinel's unified Status Live Log (automatically hidden when unpaired).
    - `SettingsNotificationExtensionProvider`: Allows paired & enabled plugins that emit notifications to contribute their configuration row to *Settings -> Notifications* (automatically hidden when unpaired).
+   - `SettingsSectionExtensionProvider`: Allows paired & enabled embedded plugins to contribute dedicated top-level tabs to *Settings* (inserted before the *System* tab, with labels automatically sanitized to max. 16 characters) backed by Sentinel Dynamic UI JSON via `getSettingsTabLayoutJson(...)` and `handleSettingsTabAction(...)`. *(Note: currently available to embedded `:core-api` plugins; external AIDL APKs expose notification settings via `getNotificationSettingsJson()`.)*
    - `PluginLifecycleListener`: Notifies plugins immediately on `onPluginPaired` / `onPluginUnpaired` so background monitors stop fail-closed.
 
 5. **Trust, Zero-Upload Policy & External Updates (`AndroidManifest.xml`):**

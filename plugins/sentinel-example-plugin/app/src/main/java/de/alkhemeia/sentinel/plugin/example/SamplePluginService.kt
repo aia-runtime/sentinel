@@ -151,11 +151,19 @@ class SamplePluginService : Service() {
                 put("toast_message", toastMessage)
             }
             put("components", JSONArray().apply {
-                // 1. Frameless SentinelProtectionHeader with detail rows
+                // 1. Frameless SentinelProtectionHeader with full-width description, interactive toggle badge, and detail rows
                 put(JSONObject().apply {
                     put("type", "protection_header")
                     put("icon", "build")
                     put("title", svc.getString(R.string.plugin_title))
+                    put(
+                        "description",
+                        if (isMonitoringActive) {
+                            svc.getString(R.string.header_subtitle_active)
+                        } else {
+                            svc.getString(R.string.header_subtitle_inactive)
+                        }
+                    )
                     put(
                         "badge_text",
                         if (isMonitoringActive) {
@@ -164,18 +172,10 @@ class SamplePluginService : Service() {
                             svc.getString(R.string.header_status_inactive)
                         }
                     )
-                    put(
-                        "subtitle",
-                        if (isMonitoringActive) {
-                            svc.getString(R.string.header_subtitle_active)
-                        } else {
-                            svc.getString(R.string.header_subtitle_inactive)
-                        }
-                    )
-                    put("is_active", isMonitoringActive)
-                    put("checked", isMonitoringActive)
-                    put("switch_enabled", true)
-                    put("action_id", ACTION_TOGGLE_MONITORING)
+                    put("badge_style", if (isMonitoringActive) "active" else "error")
+                    put("badge_icon", if (isMonitoringActive) "shield" else "block")
+                    put("badge_action_id", ACTION_TOGGLE_MONITORING)
+                    put("badge_payload", JSONObject().put("checked", !isMonitoringActive))
                     put("detail_rows", JSONArray().apply {
                         put(JSONObject().apply {
                             put("label", svc.getString(R.string.detail_target_host))
