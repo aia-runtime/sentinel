@@ -2,31 +2,31 @@
   "schema_version": 1,
   "channels": {
     "release": {
-      "version_code": 1252,
-      "version_name": "1252",
+      "version_code": 1279,
+      "version_name": "1279",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/release-latest/sentinel-release.apk",
-      "sha256": "e82646fde5c7a9c1a9639d5e8285a5c19d7d82fbabe002f3b599d5c6ed7e9d75",
-      "byte_size": 36908793,
-      "published_at": "2026-12-13T10:37:58Z",
+      "sha256": "c59ba714b0b74a5bb9cd8659aba92bafd4e3f753f520cac07892e7253c0bb9a8",
+      "byte_size": 41447310,
+      "published_at": "2026-12-17T18:39:53Z",
       "notes": {
-        "en": "",
-        "de": "",
-        "es": "",
-        "fr": ""
+        "en": "• Improved UI navigation by moving the notification toggle to the header.\n• Added a new mode summary for better overview of active protections.\n• Introduced an intuitive drag-and-drop interface for reordering settings plugins.\n• Enhanced DNS Shield layout and refined the AdBlock data categories.\n• Optimized app performance and fixed minor bugs in VPN and plugin handling.\n• Updated compatibility for the latest Android versions.",
+        "de": "• Verbesserte UI-Navigation durch Verschieben des Benachrichtigungs-Toggles in die Kopfzeile.\n• Neuer Modus-Zusammenfassung für eine bessere Übersicht der aktiven Schutzmaßnahmen.\n• Intuitive Drag-and-Drop-Oberfläche zum Sortieren von Plugin-Einstellungen.\n• Optimiertes DNS Shield-Layout und verfeinerte AdBlock-Datenkategorien.\n• Verbesserte App-Performance und Fehlerbehebungen bei VPN und Plugins.\n• Aktualisierte Kompatibilität für die neuesten Android-Versionen.",
+        "es": "• Mejora en la navegación de la interfaz al mover el interruptor de notificaciones al encabezado.\n• Nuevo resumen de modo para una mejor visión general de las protecciones activas.\n• Interfaz intuitiva de arrastrar y soltar para reordenar los plugins de configuración.\n• Diseño optimizado de DNS Shield y categorías de datos refinadas en AdBlock.\n• Mejora del rendimiento de la aplicación y corrección de errores en VPN y plugins.\n• Actualización de compatibilidad con las últimas versiones de Android.",
+        "fr": "• Amélioration de la navigation de l'interface en déplaçant le bouton de notification dans l'en-tête.\n• Nouveau résumé du mode pour un meilleur aperçu des protections actives.\n• Interface intuitive de glisser-déposer pour réorganiser les plugins de configuration.\\n• Mise en page optimisée de DNS Shield et catégories de données affinées pour AdBlock.\\n• Amélioration des performances de l'application et correction de bugs VPN et plugins.\\n• Mise à jour de la compatibilité avec les dernières versions d'Android."
       }
     },
     "experimental": {
-      "version_code": 1264,
-      "version_name": "1264",
+      "version_code": 1279,
+      "version_name": "1279",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/experimental-latest/sentinel-experimental.apk",
-      "sha256": "1b53643ba2fd3de1a8f0b0c6207143678188f219eeb7118edb3f1ff2e279220b",
-      "byte_size": 41443700,
-      "published_at": "2026-12-15T10:40:00Z",
+      "sha256": "c59ba714b0b74a5bb9cd8659aba92bafd4e3f753f520cac07892e7253c0bb9a8",
+      "byte_size": 41447310,
+      "published_at": "2026-12-17T18:41:09Z",
       "notes": {
-        "en": "",
-        "de": "",
-        "es": "",
-        "fr": ""
+        "en": "• Improved UI navigation by moving the notification toggle to the header.\n• Added a new mode summary for better overview of active protections.\n• Introduced an intuitive drag-and-drop interface for reordering settings plugins.\n• Enhanced DNS Shield layout and refined the AdBlock data categories.\n• Optimized app performance and fixed minor bugs in VPN and plugin handling.\n• Updated compatibility for the latest Android versions.",
+        "de": "• Verbesserte UI-Navigation durch Verschieben des Benachrichtigungs-Toggles in die Kopfzeile.\n• Neuer Modus-Zusammenfassung für eine bessere Übersicht der aktiven Schutzmaßnahmen.\n• Intuitive Drag-and-Drop-Oberfläche zum Sortieren von Plugin-Einstellungen.\n• Optimiertes DNS Shield-Layout und verfeinerte AdBlock-Datenkategorien.\n• Verbesserte App-Performance und Fehlerbehebungen bei VPN und Plugins.\n• Aktualisierte Kompatibilität für die neuesten Android-Versionen.",
+        "es": "• Mejora en la navegación de la interfaz al mover el interruptor de notificaciones al encabezado.\n• Nuevo resumen de modo para una mejor visión general de las protecciones activas.\n• Interfaz intuitiva de arrastrar y soltar para reordenar los plugins de configuración.\n• Diseño optimizado de DNS Shield y categorías de datos refinadas en AdBlock.\n• Mejora del rendimiento de la aplicación y corrección de errores en VPN y plugins.\n• Actualización de compatibilidad con las últimas versiones de Android.",
+        "fr": "• Amélioration de la navigation de l'interface en déplaçant le bouton de notification dans l'en-tête.\n• Nouveau résumé du mode pour un meilleur aperçu des protections actives.\n• Interface intuitive de glisser-déposer pour réorganiser les plugins de configuration.\\n• Mise en page optimisée de DNS Shield et catégories de données affinées pour AdBlock.\\n• Amélioration des performances de l'application et correction de bugs VPN et plugins.\\n• Mise à jour de la compatibilité avec les dernières versions d'Android."
       }
     }
   }
