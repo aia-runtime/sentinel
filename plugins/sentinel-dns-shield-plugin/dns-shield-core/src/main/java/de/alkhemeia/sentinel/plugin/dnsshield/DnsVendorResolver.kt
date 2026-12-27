@@ -1,15 +1,21 @@
 package de.alkhemeia.sentinel.plugin.dnsshield
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import org.json.JSONObject
 import java.io.File
+import java.io.InputStream
 import java.util.Locale
 
 /**
  * Resolves DNS domains to curated top ad/tracker vendors (from GitHub-synced or bundled
- * `sentinel_vendors.json`), falling back cleanly to the registrable root domain (eTLD+1).
+ * `vendors.json`), falling back cleanly to the registrable root domain (eTLD+1).
  */
-class DnsVendorResolver(context: Context) {
+class DnsVendorResolver(
+    context: Context,
+    @Volatile
+    private var allowLocalOverride: Boolean = true,
+) {
 
     data class ResolvedVendor(
         val groupKey: String,
@@ -36,39 +42,70 @@ class DnsVendorResolver(context: Context) {
         }
     }
 
+    @Synchronized
     fun reload() {
         val parsed = loadVendorsJson()
         domainToVendor = parseVendorMap(parsed)
         isLoaded = true
     }
 
+    /**
+     * Updates whether local synced files may override bundled assets and invalidates the cache if changed.
+     *
+     * @param allow True to permit local overrides; false to load exclusively from bundled assets.
+     */
+    internal fun updateAllowLocalOverride(allow: Boolean) {
+        if (allowLocalOverride == allow) return
+        synchronized(this) {
+            if (allowLocalOverride != allow) {
+                allowLocalOverride = allow
+                isLoaded = false
+            }
+        }
+    }
+
+    internal fun isAllowLocalOverrideEnabled(): Boolean = allowLocalOverride
+
     fun resolve(rawDomain: String): ResolvedVendor {
         ensureLoaded()
         return resolveWithMap(rawDomain, domainToVendor)
     }
 
-    private fun loadVendorsJson(): String? {
-        val candidates = listOf(
-            File(File(appCtx.filesDir, "blocklists"), "sentinel_vendors.json"),
-            DnsShieldStore(appCtx).syncedVendorsFile(),
-        )
-        for (file in candidates) {
-            if (file.isFile && file.length() > 0L) {
-                try {
-                    return file.readText(Charsets.UTF_8)
-                } catch (_: Exception) {}
-            }
-        }
-        return try {
-            appCtx.assets.open("blocklists/sentinel_vendors.json")
-                .bufferedReader(Charsets.UTF_8)
-                .use { it.readText() }
-        } catch (_: Exception) {
-            null
-        }
-    }
+    internal fun loadVendorsJson(): String? = loadVendorsJsonFrom(
+        filesDir = appCtx.filesDir,
+        allowLocalOverride = allowLocalOverride,
+        openAsset = { appCtx.assets.open("domain_catalog/vendors.json") },
+    )
 
     companion object {
+        internal fun loadVendorsJsonFrom(
+            filesDir: File,
+            allowLocalOverride: Boolean,
+            openAsset: () -> InputStream,
+        ): String? {
+            if (allowLocalOverride) {
+                DnsShieldStore.migrateLegacyBlocklistsDir(filesDir)
+                val candidates = listOf(
+                    File(File(filesDir, "domain_catalog"), "vendors.json"),
+                    File(File(filesDir, "dns_shield_catalog"), "vendors.json"),
+                    File(File(filesDir, "blocklists"), "sentinel_vendors.json"),
+                )
+                for (file in candidates) {
+                    if (file.isFile && file.length() > 0L) {
+                        try {
+                            return file.readText(Charsets.UTF_8)
+                        } catch (_: Exception) {}
+                    }
+                }
+            }
+            return try {
+                openAsset()
+                    .bufferedReader(Charsets.UTF_8)
+                    .use { it.readText() }
+            } catch (_: Exception) {
+                null
+            }
+        }
         private val TWO_LABEL_PUBLIC_SUFFIXES = setOf(
             "co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk",
             "com.au", "net.au", "org.au",
@@ -82,10 +119,25 @@ class DnsVendorResolver(context: Context) {
         @Volatile
         private var instance: DnsVendorResolver? = null
 
-        fun getInstance(context: Context): DnsVendorResolver =
-            instance ?: synchronized(this) {
-                instance ?: DnsVendorResolver(context).also { instance = it }
+        fun getInstance(context: Context, allowLocalOverride: Boolean? = null): DnsVendorResolver {
+            val existing = instance
+            if (existing != null) {
+                if (allowLocalOverride != null) existing.updateAllowLocalOverride(allowLocalOverride)
+                return existing
             }
+            return synchronized(this) {
+                instance?.also {
+                    if (allowLocalOverride != null) it.updateAllowLocalOverride(allowLocalOverride)
+                } ?: DnsVendorResolver(context, allowLocalOverride ?: true).also { instance = it }
+            }
+        }
+
+        @VisibleForTesting
+        fun resetInstanceForTest() {
+            synchronized(this) {
+                instance = null
+            }
+        }
 
         internal fun parseVendorMap(rawJson: String?): Map<String, VendorInfo> {
             if (rawJson.isNullOrBlank()) return emptyMap()

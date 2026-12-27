@@ -214,19 +214,75 @@ class DnsShieldStore(context: Context) {
         customListFile(sourceId).delete()
     }
 
-    fun syncedBlocklistDir(): File =
-        File(appCtx.filesDir, "dns_shield_blocklists").apply { mkdirs() }
+    fun syncedBlocklistDir(): File {
+        migrateLegacyBlocklistsDir(appCtx.filesDir)
+        return File(appCtx.filesDir, CATALOG_DIR_NAME).apply { mkdirs() }
+    }
 
     fun syncedListFile(categoryId: String): File =
-        File(syncedBlocklistDir(), "sentinel_${categoryId}.txt")
+        File(syncedBlocklistDir(), "domains_${categoryId}.txt")
 
     fun syncedVendorsFile(): File =
-        File(syncedBlocklistDir(), "sentinel_vendors.json")
+        File(syncedBlocklistDir(), "vendors.json")
 
     fun customListFile(sourceId: String): File =
         File(syncedBlocklistDir(), "custom_${sourceId}.txt")
 
     companion object {
+        private const val LEGACY_BLOCKLISTS_DIR_NAME = "dns_shield_blocklists"
+        private const val CATALOG_DIR_NAME = "dns_shield_catalog"
+
+        private val LEGACY_CURATED_FILE_MAP = mapOf(
+            "sentinel_ads.txt" to "domains_ads.txt",
+            "sentinel_trackers.txt" to "domains_trackers.txt",
+            "sentinel_malware.txt" to "domains_malware.txt",
+            "sentinel_vendors.json" to "vendors.json",
+        )
+
+        /**
+         * Idempotently migrates legacy cached curated lists and custom URL lists from
+         * `filesDir/dns_shield_blocklists/` into `filesDir/dns_shield_catalog/` without overwriting
+         * newer files, and removes the legacy directory once empty.
+         */
+        @Synchronized
+        internal fun migrateLegacyBlocklistsDir(filesDir: File) {
+            val legacyDir = File(filesDir, LEGACY_BLOCKLISTS_DIR_NAME)
+            if (!legacyDir.isDirectory) return
+            val targetDir = File(filesDir, CATALOG_DIR_NAME)
+            val entries = legacyDir.listFiles() ?: emptyArray()
+            for (oldFile in entries) {
+                if (!oldFile.isFile) continue
+                val newName = LEGACY_CURATED_FILE_MAP[oldFile.name]
+                    ?: if (oldFile.name.startsWith("custom_") && oldFile.name.endsWith(".txt")) oldFile.name else null
+                if (newName == null) continue
+                if (oldFile.length() <= 0L) {
+                    oldFile.delete()
+                    continue
+                }
+                targetDir.mkdirs()
+                val newFile = File(targetDir, newName)
+                if (!newFile.exists() || newFile.length() <= 0L) {
+                    if (!oldFile.renameTo(newFile)) {
+                        val tmpFile = File(targetDir, ".$newName.tmp")
+                        try {
+                            oldFile.copyTo(tmpFile, overwrite = true)
+                            if (tmpFile.renameTo(newFile)) {
+                                oldFile.delete()
+                            } else {
+                                tmpFile.delete()
+                            }
+                        } catch (_: Exception) {
+                            tmpFile.delete()
+                        }
+                    }
+                } else {
+                    oldFile.delete()
+                }
+            }
+            if (legacyDir.listFiles().isNullOrEmpty()) {
+                legacyDir.delete()
+            }
+        }
         const val PREFS_NAME = "sentinel_dns_shield_prefs"
         const val CAT_ADS = "ads"
         const val CAT_TRACKERS = "trackers"

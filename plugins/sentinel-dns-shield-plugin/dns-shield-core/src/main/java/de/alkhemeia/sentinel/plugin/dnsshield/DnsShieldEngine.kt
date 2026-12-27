@@ -168,7 +168,7 @@ class DnsShieldEngine(context: Context) {
             val stream = if (syncedFile.isFile && syncedFile.length() > 0L) {
                 syncedFile.inputStream()
             } else {
-                appCtx.assets.open("blocklists/sentinel_${categoryId}.txt")
+                appCtx.assets.open("domain_catalog/domains_${categoryId}.txt")
             }
             BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
                 var line = reader.readLine()
