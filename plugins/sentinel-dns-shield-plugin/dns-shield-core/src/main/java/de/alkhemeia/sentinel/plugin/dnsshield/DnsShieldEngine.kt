@@ -13,10 +13,16 @@ import java.util.concurrent.Executors
  * Precedence:
  * 1. Master switch OFF -> allow
  * 2. User Whitelist (exact or parent domain) -> allow
- * 3. User Blacklist (exact or parent domain) -> block ("custom")
- * 4. Enabled Curated Lists (malware -> trackers -> ads) & Enabled Custom URL Lists -> block
+ * 3. User Blacklist (exact or parent domain) -> block ("custom") [only when allowAdTrackerBlocking = true]
+ * 4. Malware list -> block ("malware")
+ * 5. Trackers / Ads / Custom URL Lists -> block only when allowAdTrackerBlocking = true;
+ *    otherwise observed passively (`wasBlocked = false`) for local transparency.
  */
-class DnsShieldEngine(context: Context) {
+class DnsShieldEngine(
+    context: Context,
+    @Volatile
+    private var allowAdTrackerBlocking: Boolean = false,
+) {
 
     private val appCtx = context.applicationContext ?: context
     private val store = DnsShieldStore(appCtx)
@@ -57,20 +63,24 @@ class DnsShieldEngine(context: Context) {
         adsDomains = loadCategorySet(DnsShieldStore.CAT_ADS)
         trackersDomains = loadCategorySet(DnsShieldStore.CAT_TRACKERS)
         malwareDomains = loadCategorySet(DnsShieldStore.CAT_MALWARE)
-        customDomains = loadCustomSets()
+        customDomains = if (allowAdTrackerBlocking) loadCustomSets() else emptySet()
         isLoaded = true
     }
+
+    fun isAdTrackerBlockingEnabled(): Boolean = allowAdTrackerBlocking
 
     fun isActive(): Boolean = store.isMasterEnabled
 
     fun getTotalRuleCount(): Int {
         ensureLoaded()
         var total = 0
-        if (store.isAdsEnabled) total += adsDomains.size
-        if (store.isTrackersEnabled) total += trackersDomains.size
         if (store.isMalwareEnabled) total += malwareDomains.size
-        total += customDomains.size
-        total += store.getBlacklistedDomains().size
+        if (allowAdTrackerBlocking) {
+            if (store.isAdsEnabled) total += adsDomains.size
+            if (store.isTrackersEnabled) total += trackersDomains.size
+            total += customDomains.size
+            total += store.getBlacklistedDomains().size
+        }
         return total
     }
 
@@ -101,10 +111,13 @@ class DnsShieldEngine(context: Context) {
             return null
         }
 
-        val blacklist = store.getBlacklistedDomains()
-        if (blacklist.isNotEmpty() && matchesDomainOrParent(domain, blacklist)) {
-            store.incrementBlockedCount()
-            return DnsShieldStore.CAT_CUSTOM
+        val fullBlocking = allowAdTrackerBlocking
+        if (fullBlocking) {
+            val blacklist = store.getBlacklistedDomains()
+            if (blacklist.isNotEmpty() && matchesDomainOrParent(domain, blacklist)) {
+                store.incrementBlockedCount()
+                return DnsShieldStore.CAT_CUSTOM
+            }
         }
 
         if (store.isMalwareEnabled && matchesDomainOrParent(domain, malwareDomains)) {
@@ -112,7 +125,7 @@ class DnsShieldEngine(context: Context) {
             return DnsShieldStore.CAT_MALWARE
         }
         if (matchesDomainOrParent(domain, trackersDomains)) {
-            if (store.isTrackersEnabled) {
+            if (fullBlocking && store.isTrackersEnabled) {
                 store.incrementBlockedCount()
                 recordDataValue(domain, DnsShieldStore.CAT_TRACKERS, wasBlocked = true)
                 return DnsShieldStore.CAT_TRACKERS
@@ -121,7 +134,7 @@ class DnsShieldEngine(context: Context) {
             }
         }
         if (matchesDomainOrParent(domain, adsDomains)) {
-            if (store.isAdsEnabled) {
+            if (fullBlocking && store.isAdsEnabled) {
                 store.incrementBlockedCount()
                 recordDataValue(domain, DnsShieldStore.CAT_ADS, wasBlocked = true)
                 return DnsShieldStore.CAT_ADS
@@ -129,7 +142,7 @@ class DnsShieldEngine(context: Context) {
                 recordDataValue(domain, DnsShieldStore.CAT_ADS, wasBlocked = false)
             }
         }
-        if (customDomains.isNotEmpty() && matchesDomainOrParent(domain, customDomains)) {
+        if (fullBlocking && customDomains.isNotEmpty() && matchesDomainOrParent(domain, customDomains)) {
             store.incrementBlockedCount()
             return DnsShieldStore.CAT_CUSTOM
         }
@@ -156,7 +169,7 @@ class DnsShieldEngine(context: Context) {
 
     private fun recordDataValue(domain: String, category: String, wasBlocked: Boolean) {
         try {
-            val resolved = DnsVendorResolver.getInstance(appCtx).resolve(domain)
+            val resolved = DnsVendorResolver.getInstance(appCtx, allowLocalOverride = allowAdTrackerBlocking).resolve(domain)
             DnsDataValueStatsStore.getInstance(appCtx).recordObservation(resolved, category, wasBlocked)
         } catch (_: Exception) {}
     }
@@ -165,7 +178,7 @@ class DnsShieldEngine(context: Context) {
         val syncedFile = store.syncedListFile(categoryId)
         val result = HashSet<String>(4096)
         try {
-            val stream = if (syncedFile.isFile && syncedFile.length() > 0L) {
+            val stream = if (allowAdTrackerBlocking && syncedFile.isFile && syncedFile.length() > 0L) {
                 syncedFile.inputStream()
             } else {
                 appCtx.assets.open("domain_catalog/domains_${categoryId}.txt")
@@ -206,10 +219,39 @@ class DnsShieldEngine(context: Context) {
         @Volatile
         private var instance: DnsShieldEngine? = null
 
-        fun getInstance(context: Context): DnsShieldEngine =
-            instance ?: synchronized(this) {
-                instance ?: DnsShieldEngine(context).also { instance = it }
+        /**
+         * Returns the process-wide [DnsShieldEngine] singleton.
+         * Defaults fail-closed to Observe-Only (`allowAdTrackerBlocking = false`) unless a caller
+         * (such as the GitHub standalone APK service) explicitly passes `allowAdTrackerBlocking = true`.
+         */
+        fun getInstance(context: Context, allowAdTrackerBlocking: Boolean? = null): DnsShieldEngine {
+            val existing = instance
+            if (existing != null) {
+                if (allowAdTrackerBlocking != null && existing.allowAdTrackerBlocking != allowAdTrackerBlocking) {
+                    existing.allowAdTrackerBlocking = allowAdTrackerBlocking
+                    existing.isLoaded = false
+                }
+                return existing
             }
+            return synchronized(this) {
+                val again = instance
+                if (again != null) {
+                    if (allowAdTrackerBlocking != null && again.allowAdTrackerBlocking != allowAdTrackerBlocking) {
+                        again.allowAdTrackerBlocking = allowAdTrackerBlocking
+                        again.isLoaded = false
+                    }
+                    again
+                } else {
+                    DnsShieldEngine(context, allowAdTrackerBlocking ?: false).also { instance = it }
+                }
+            }
+        }
+
+        internal fun resetInstanceForTest() {
+            synchronized(this) {
+                instance = null
+            }
+        }
 
         internal fun matchesDomainOrParent(domain: String, set: Set<String>): Boolean {
             if (set.isEmpty()) return false

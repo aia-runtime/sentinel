@@ -138,6 +138,123 @@ class DnsDataValueStatsStore(
         }
     }
 
+    /**
+     * Exports all daily Data Value buckets in schema v1 JSON format so host state can be
+     * transferred losslessly when upgrading from embedded DNS Shield to the standalone APK.
+     */
+    fun exportSnapshotJson(): String {
+        ensureLoaded()
+        synchronized(buckets) {
+            val daysObj = JSONObject()
+            for ((dayKey, dayMap) in buckets) {
+                val arr = JSONArray()
+                for (entry in dayMap.values) {
+                    arr.put(
+                        JSONObject().apply {
+                            put("g", entry.groupKey)
+                            put("n", entry.displayName)
+                            put("c", entry.category)
+                            put("rb", entry.rawBlocked)
+                            put("ra", entry.rawAllowed)
+                            put("vb", entry.valuedBlocked)
+                            put("va", entry.valuedAllowed)
+                            if (entry.sampleDomains.isNotEmpty()) {
+                                put("d", JSONArray(entry.sampleDomains.toList()))
+                            }
+                        }
+                    )
+                }
+                daysObj.put(dayKey, arr)
+            }
+            return JSONObject().apply {
+                put("schema_version", 1)
+                put("days", daysObj)
+            }.toString()
+        }
+    }
+
+    /**
+     * Idempotently merges a schema v1 JSON snapshot exported by [exportSnapshotJson] into this store.
+     * Uses per-entry maximum values so repeated migrations never double-count existing observations.
+     *
+     * @return `true` if at least one bucket entry was added or updated.
+     */
+    fun mergeFromSnapshotJson(rawJson: String): Boolean {
+        if (rawJson.isBlank()) return false
+        val root = try {
+            JSONObject(rawJson)
+        } catch (_: Exception) {
+            return false
+        }
+        val daysObj = root.optJSONObject("days") ?: return false
+        ensureLoaded()
+        var changed = false
+        synchronized(buckets) {
+            val dayKeys = daysObj.keys()
+            while (dayKeys.hasNext()) {
+                val dayKey = dayKeys.next()
+                val arr = daysObj.optJSONArray(dayKey) ?: continue
+                val dayMap = buckets.getOrPut(dayKey) { LinkedHashMap() }
+                for (i in 0 until arr.length()) {
+                    val obj = arr.optJSONObject(i) ?: continue
+                    val gKey = obj.optString("g", "").ifBlank { continue }
+                    val cat = normalizeCategory(obj.optString("c", "")) ?: continue
+                    val displayName = obj.optString("n", gKey).ifBlank { gKey }
+                    val rb = obj.optLong("rb", 0L).coerceAtLeast(0L)
+                    val ra = obj.optLong("ra", 0L).coerceAtLeast(0L)
+                    val vb = obj.optLong("vb", 0L).coerceAtLeast(0L)
+                    val va = obj.optLong("va", 0L).coerceAtLeast(0L)
+                    val key = "$gKey|$cat"
+                    val existing = dayMap[key]
+                    if (existing == null) {
+                        val created = BucketEntry(
+                            groupKey = gKey,
+                            displayName = displayName,
+                            category = cat,
+                            rawBlocked = rb,
+                            rawAllowed = ra,
+                            valuedBlocked = vb,
+                            valuedAllowed = va,
+                        )
+                        val doms = obj.optJSONArray("d")
+                        if (doms != null) {
+                            for (j in 0 until doms.length()) {
+                                val d = doms.optString(j, "").trim()
+                                if (d.isNotEmpty() && created.sampleDomains.size < MAX_SAMPLE_DOMAINS) {
+                                    created.sampleDomains.add(d)
+                                }
+                            }
+                        }
+                        dayMap[key] = created
+                        changed = true
+                    } else {
+                        if (rb > existing.rawBlocked) { existing.rawBlocked = rb; changed = true }
+                        if (ra > existing.rawAllowed) { existing.rawAllowed = ra; changed = true }
+                        if (vb > existing.valuedBlocked) { existing.valuedBlocked = vb; changed = true }
+                        if (va > existing.valuedAllowed) { existing.valuedAllowed = va; changed = true }
+                        val doms = obj.optJSONArray("d")
+                        if (doms != null) {
+                            for (j in 0 until doms.length()) {
+                                val d = doms.optString(j, "").trim()
+                                if (d.isNotEmpty() && existing.sampleDomains.size < MAX_SAMPLE_DOMAINS && existing.sampleDomains.add(d)) {
+                                    changed = true
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (changed) {
+                val now = clockMs()
+                pruneOldDaysLocked(now)
+                persistLocked()
+                lastFlushMs = now
+                dirty = false
+            }
+        }
+        return changed
+    }
+
     fun querySummary(
         period: String = PERIOD_ALL,
         categoryFilter: String = FILTER_ALL,

@@ -31,6 +31,7 @@ object DnsShieldUiBuilder {
     const val ACTION_DV_SELECT_CATEGORY = "dns_shield_dv_category"
     const val ACTION_DV_SELECT_PERIOD = "dns_shield_dv_period"
     const val ACTION_DV_RESET = "dns_shield_dv_reset"
+    const val ACTION_MIGRATE_HOST_STATE = "__sentinel_migrate_state__"
 
     @Volatile
     private var selectedDvCategory: String = DnsDataValueStatsStore.FILTER_ALL
@@ -38,9 +39,13 @@ object DnsShieldUiBuilder {
     @Volatile
     private var selectedDvPeriod: String = DnsDataValueStatsStore.PERIOD_ALL
 
-    fun buildLayoutJson(context: Context, toastMessage: String? = null): String {
+    fun buildLayoutJson(
+        context: Context,
+        toastMessage: String? = null,
+        allowAdTrackerBlocking: Boolean = false,
+    ): String {
         val store = DnsShieldStore(context)
-        val engine = DnsShieldEngine.getInstance(context)
+        val engine = DnsShieldEngine.getInstance(context, allowAdTrackerBlocking = allowAdTrackerBlocking)
         val isActive = store.isMasterEnabled
         val totalRules = engine.getTotalRuleCount()
         val blockedCount = store.blockedCount
@@ -94,76 +99,81 @@ object DnsShieldUiBuilder {
                         put("action_id", ACTION_TOGGLE_CATEGORY)
                         put("columns", 2)
                         put("items", JSONArray().apply {
-                            put(chipItem(DnsShieldStore.CAT_ADS, context.getString(R.string.dns_shield_cat_ads), store.isAdsEnabled, isActive))
-                            put(chipItem(DnsShieldStore.CAT_TRACKERS, context.getString(R.string.dns_shield_cat_trackers), store.isTrackersEnabled, isActive))
+                            if (allowAdTrackerBlocking) {
+                                put(chipItem(DnsShieldStore.CAT_ADS, context.getString(R.string.dns_shield_cat_ads), store.isAdsEnabled, isActive))
+                                put(chipItem(DnsShieldStore.CAT_TRACKERS, context.getString(R.string.dns_shield_cat_trackers), store.isTrackersEnabled, isActive))
+                            }
                             put(chipItem(DnsShieldStore.CAT_MALWARE, context.getString(R.string.dns_shield_cat_malware), store.isMalwareEnabled, isActive))
                         })
                     })
                 })
             })
-            put(JSONObject().apply {
-                put("type", "category_group")
-                put("title", context.getString(R.string.dns_shield_curated_lists_header))
-                put("items", JSONArray().apply {
-                    put(JSONObject().apply {
-                        put("type", "row")
-                        put("icon", "sync")
-                        put("title", context.getString(R.string.dns_shield_last_sync))
-                        put("subtitle", lastSyncText)
-                        put("enabled", false)
-                    })
-                    put(JSONObject().apply {
-                        put("type", "button")
-                        put("id", ACTION_SYNC_BLOCKLISTS)
-                        put("action_id", ACTION_SYNC_BLOCKLISTS)
-                        put("icon", "refresh")
-                        put("label", context.getString(R.string.dns_shield_sync_now))
-                    })
-                })
-            })
-            put(JSONObject().apply {
-                put("type", "category_group")
-                put("title", context.getString(R.string.dns_shield_custom_lists_header))
-                put("items", JSONArray().apply {
-                    put(JSONObject().apply {
-                        put("type", "text_input_action")
-                        put("id", ACTION_ADD_CUSTOM_URL)
-                        put("action_id", ACTION_ADD_CUSTOM_URL)
-                        put("placeholder", "https://example.org/hosts.txt")
-                        put("action_label", context.getString(R.string.dns_shield_add))
-                    })
-                    for (src in store.getCustomSources()) {
+            if (allowAdTrackerBlocking) {
+                put(JSONObject().apply {
+                    put("type", "category_group")
+                    put("title", context.getString(R.string.dns_shield_curated_lists_header))
+                    put("items", JSONArray().apply {
                         put(JSONObject().apply {
-                            put("type", "switch")
-                            put("id", "$ACTION_TOGGLE_CUSTOM_PREFIX${src.id}")
-                            put("action_id", "$ACTION_TOGGLE_CUSTOM_PREFIX${src.id}")
-                            put("title", src.name)
-                            put("subtitle", "${src.domainCount} domains · ${src.url}")
-                            put("checked", src.enabled)
+                            put("type", "row")
+                            put("icon", "sync")
+                            put("title", context.getString(R.string.dns_shield_last_sync))
+                            put("subtitle", lastSyncText)
+                            put("enabled", false)
                         })
                         put(JSONObject().apply {
-                            val removeLabel = "${context.getString(R.string.dns_shield_remove)}: ${src.name}"
                             put("type", "button")
-                            put("id", "$ACTION_DELETE_CUSTOM_PREFIX${src.id}")
-                            put("action_id", "$ACTION_DELETE_CUSTOM_PREFIX${src.id}")
-                            put("icon", "delete")
-                            put("label", removeLabel)
-                            put("style", "destructive")
-                            put("host_action", JSONObject().apply {
-                                put("type", "dialog_confirm")
-                                put("dialog_title", removeLabel)
-                                put("dialog_message", context.getString(R.string.dns_shield_delete_custom_confirm_fmt, src.name))
-                                put("confirm_text", context.getString(R.string.dns_shield_remove))
-                                put("cancel_text", context.getString(R.string.dns_shield_cancel))
-                                put("is_destructive", true)
-                            })
+                            put("id", ACTION_SYNC_BLOCKLISTS)
+                            put("action_id", ACTION_SYNC_BLOCKLISTS)
+                            put("icon", "refresh")
+                            put("label", context.getString(R.string.dns_shield_sync_now))
                         })
-                    }
+                    })
                 })
-            })
+                put(JSONObject().apply {
+                    put("type", "category_group")
+                    put("title", context.getString(R.string.dns_shield_custom_lists_header))
+                    put("items", JSONArray().apply {
+                        put(JSONObject().apply {
+                            put("type", "text_input_action")
+                            put("id", ACTION_ADD_CUSTOM_URL)
+                            put("action_id", ACTION_ADD_CUSTOM_URL)
+                            put("placeholder", "https://example.org/hosts.txt")
+                            put("action_label", context.getString(R.string.dns_shield_add))
+                        })
+                        for (src in store.getCustomSources()) {
+                            put(JSONObject().apply {
+                                put("type", "switch")
+                                put("id", "$ACTION_TOGGLE_CUSTOM_PREFIX${src.id}")
+                                put("action_id", "$ACTION_TOGGLE_CUSTOM_PREFIX${src.id}")
+                                put("title", src.name)
+                                put("subtitle", "${src.domainCount} domains · ${src.url}")
+                                put("checked", src.enabled)
+                            })
+                            put(JSONObject().apply {
+                                val removeLabel = "${context.getString(R.string.dns_shield_remove)}: ${src.name}"
+                                put("type", "button")
+                                put("id", "$ACTION_DELETE_CUSTOM_PREFIX${src.id}")
+                                put("action_id", "$ACTION_DELETE_CUSTOM_PREFIX${src.id}")
+                                put("icon", "delete")
+                                put("label", removeLabel)
+                                put("style", "destructive")
+                                put("host_action", JSONObject().apply {
+                                    put("type", "dialog_confirm")
+                                    put("dialog_title", removeLabel)
+                                    put("dialog_message", context.getString(R.string.dns_shield_delete_custom_confirm_fmt, src.name))
+                                    put("confirm_text", context.getString(R.string.dns_shield_remove))
+                                    put("cancel_text", context.getString(R.string.dns_shield_cancel))
+                                    put("is_destructive", true)
+                                })
+                            })
+                        }
+                    })
+                })
+            }
         }
 
-        val totalExceptions = store.getWhitelistedDomains().size + store.getBlacklistedDomains().size
+        val totalExceptions = store.getWhitelistedDomains().size +
+            if (allowAdTrackerBlocking) store.getBlacklistedDomains().size else 0
         val exceptionsComponents = JSONArray().apply {
             put(JSONObject().apply {
                 put("type", "protection_header")
@@ -195,29 +205,31 @@ object DnsShieldUiBuilder {
                     }
                 })
             })
-            put(JSONObject().apply {
-                put("type", "category_group")
-                put("title", context.getString(R.string.dns_shield_blacklist_header))
-                put("items", JSONArray().apply {
-                    put(JSONObject().apply {
-                        put("type", "text_input_action")
-                        put("id", ACTION_ADD_BLACKLIST)
-                        put("action_id", ACTION_ADD_BLACKLIST)
-                        put("placeholder", "tracker.example.com")
-                        put("action_label", context.getString(R.string.dns_shield_block))
-                    })
-                    for (dom in store.getBlacklistedDomains().sorted()) {
+            if (allowAdTrackerBlocking) {
+                put(JSONObject().apply {
+                    put("type", "category_group")
+                    put("title", context.getString(R.string.dns_shield_blacklist_header))
+                    put("items", JSONArray().apply {
                         put(JSONObject().apply {
-                            put("type", "row")
-                            put("icon", "block")
-                            put("title", dom)
-                            put("subtitle", context.getString(R.string.dns_shield_remove))
-                            put("action_id", "$ACTION_REMOVE_BLACKLIST_PREFIX$dom")
+                            put("type", "text_input_action")
+                            put("id", ACTION_ADD_BLACKLIST)
+                            put("action_id", ACTION_ADD_BLACKLIST)
+                            put("placeholder", "tracker.example.com")
+                            put("action_label", context.getString(R.string.dns_shield_block))
                         })
-                    }
+                        for (dom in store.getBlacklistedDomains().sorted()) {
+                            put(JSONObject().apply {
+                                put("type", "row")
+                                put("icon", "block")
+                                put("title", dom)
+                                put("subtitle", context.getString(R.string.dns_shield_remove))
+                                put("action_id", "$ACTION_REMOVE_BLACKLIST_PREFIX$dom")
+                            })
+                        }
+                    })
                 })
-            })
-            if (store.getWhitelistedDomains().isNotEmpty() || store.getBlacklistedDomains().isNotEmpty()) {
+            }
+            if (totalExceptions > 0) {
                 put(JSONObject().apply {
                     val resetLabel = context.getString(R.string.dns_shield_reset_exceptions)
                     put("type", "button")
@@ -505,9 +517,14 @@ object DnsShieldUiBuilder {
         }
     }
 
-    fun handleUserAction(context: Context, actionId: String, payloadJson: String): String {
+    fun handleUserAction(
+        context: Context,
+        actionId: String,
+        payloadJson: String,
+        allowAdTrackerBlocking: Boolean = false,
+    ): String {
         val store = DnsShieldStore(context)
-        val engine = DnsShieldEngine.getInstance(context)
+        val engine = DnsShieldEngine.getInstance(context, allowAdTrackerBlocking = allowAdTrackerBlocking)
         val payload = try {
             if (payloadJson.isNotBlank()) JSONObject(payloadJson) else JSONObject()
         } catch (_: Exception) {
@@ -516,39 +533,74 @@ object DnsShieldUiBuilder {
 
         var toast: String? = null
         when {
+            actionId == ACTION_MIGRATE_HOST_STATE -> {
+                val whitelistArr = payload.optJSONArray("whitelisted_domains")
+                if (whitelistArr != null) {
+                    for (i in 0 until whitelistArr.length()) {
+                        val dom = whitelistArr.optString(i, "").trim()
+                        if (dom.isNotEmpty()) store.addWhitelistedDomain(dom)
+                    }
+                }
+                if (allowAdTrackerBlocking) {
+                    val blacklistArr = payload.optJSONArray("blacklisted_domains")
+                    if (blacklistArr != null) {
+                        for (i in 0 until blacklistArr.length()) {
+                            val dom = blacklistArr.optString(i, "").trim()
+                            if (dom.isNotEmpty()) store.addBlacklistedDomain(dom)
+                        }
+                    }
+                }
+                val statsJson = payload.optString("data_value_stats_json", "")
+                if (statsJson.isNotBlank()) {
+                    DnsDataValueStatsStore.getInstance(context).mergeFromSnapshotJson(statsJson)
+                }
+                engine.reloadAsync()
+            }
             actionId == ACTION_TOGGLE_MASTER -> {
                 store.isMasterEnabled = payload.optBoolean("checked", !store.isMasterEnabled)
             }
             actionId == ACTION_TOGGLE_CATEGORY -> {
                 val catId = payload.optString("item_id", "")
                 val selected = payload.optBoolean("selected", true)
-                if (catId.isNotEmpty()) store.setCategoryEnabled(catId, selected)
+                if (catId.isNotEmpty() && (allowAdTrackerBlocking || catId == DnsShieldStore.CAT_MALWARE)) {
+                    store.setCategoryEnabled(catId, selected)
+                }
             }
             actionId.startsWith("${ACTION_TOGGLE_CATEGORY}_") -> {
                 val catId = actionId.removePrefix("${ACTION_TOGGLE_CATEGORY}_")
                 val checked = payload.optBoolean("checked", true)
-                if (catId.isNotEmpty()) store.setCategoryEnabled(catId, checked)
+                if (catId.isNotEmpty() && (allowAdTrackerBlocking || catId == DnsShieldStore.CAT_MALWARE)) {
+                    store.setCategoryEnabled(catId, checked)
+                }
             }
             actionId == ACTION_SYNC_BLOCKLISTS -> {
-                val res = DnsShieldBlocklistUpdater.syncCuratedBlocklists(context)
-                toast = res.message
-            }
-            actionId == ACTION_ADD_CUSTOM_URL -> {
-                val url = payload.optString("value", "").trim()
-                if (url.isNotEmpty()) {
-                    val res = DnsShieldBlocklistUpdater.addAndFetchCustomUrl(context, url)
+                if (allowAdTrackerBlocking) {
+                    val res = DnsShieldBlocklistUpdater.syncCuratedBlocklists(context)
                     toast = res.message
                 }
             }
+            actionId == ACTION_ADD_CUSTOM_URL -> {
+                if (allowAdTrackerBlocking) {
+                    val url = payload.optString("value", "").trim()
+                    if (url.isNotEmpty()) {
+                        val res = DnsShieldBlocklistUpdater.addAndFetchCustomUrl(context, url)
+                        toast = res.message
+                    }
+                }
+            }
             actionId.startsWith(ACTION_TOGGLE_CUSTOM_PREFIX) -> {
-                val id = actionId.removePrefix(ACTION_TOGGLE_CUSTOM_PREFIX)
-                store.setCustomSourceEnabled(id, payload.optBoolean("checked", true))
-                engine.reloadAsync()
+                if (allowAdTrackerBlocking) {
+                    val id = actionId.removePrefix(ACTION_TOGGLE_CUSTOM_PREFIX)
+                    store.setCustomSourceEnabled(id, payload.optBoolean("checked", true))
+                    engine.reloadAsync()
+                }
             }
             actionId.startsWith(ACTION_DELETE_CUSTOM_PREFIX) -> {
-                val id = actionId.removePrefix(ACTION_DELETE_CUSTOM_PREFIX)
-                store.deleteCustomSource(id)
-                engine.reloadAsync()
+                if (allowAdTrackerBlocking) {
+                    val id = actionId.removePrefix(ACTION_DELETE_CUSTOM_PREFIX)
+                    store.deleteCustomSource(id)
+                    engine.reloadAsync()
+                }
             }
             actionId == ACTION_ADD_WHITELIST -> {
                 val dom = payload.optString("value", "").trim()
@@ -558,11 +610,15 @@ object DnsShieldUiBuilder {
                 store.removeWhitelistedDomain(actionId.removePrefix(ACTION_REMOVE_WHITELIST_PREFIX))
             }
             actionId == ACTION_ADD_BLACKLIST -> {
-                val dom = payload.optString("value", "").trim()
-                if (dom.isNotEmpty()) store.addBlacklistedDomain(dom)
+                if (allowAdTrackerBlocking) {
+                    val dom = payload.optString("value", "").trim()
+                    if (dom.isNotEmpty()) store.addBlacklistedDomain(dom)
+                }
             }
             actionId.startsWith(ACTION_REMOVE_BLACKLIST_PREFIX) -> {
-                store.removeBlacklistedDomain(actionId.removePrefix(ACTION_REMOVE_BLACKLIST_PREFIX))
+                if (allowAdTrackerBlocking) {
+                    store.removeBlacklistedDomain(actionId.removePrefix(ACTION_REMOVE_BLACKLIST_PREFIX))
+                }
             }
             actionId == ACTION_RESET_EXCEPTIONS -> {
                 store.resetAllExceptions()
@@ -585,6 +641,6 @@ object DnsShieldUiBuilder {
                 DnsDataValueStatsStore.getInstance(context).resetAll()
             }
         }
-        return buildLayoutJson(context, toastMessage = toast)
+        return buildLayoutJson(context, toastMessage = toast, allowAdTrackerBlocking = allowAdTrackerBlocking)
     }
 }

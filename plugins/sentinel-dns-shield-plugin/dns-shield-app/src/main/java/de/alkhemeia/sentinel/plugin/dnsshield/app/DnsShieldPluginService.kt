@@ -27,13 +27,21 @@ class DnsShieldPluginService : Service() {
         }.toString()
 
         override fun getScreenLayoutJson(): String =
-            DnsShieldUiBuilder.buildLayoutJson(this@DnsShieldPluginService)
+            DnsShieldUiBuilder.buildLayoutJson(
+                context = this@DnsShieldPluginService,
+                allowAdTrackerBlocking = true,
+            )
 
         override fun onUserAction(actionId: String, payloadJson: String): String =
-            DnsShieldUiBuilder.handleUserAction(this@DnsShieldPluginService, actionId, payloadJson)
+            DnsShieldUiBuilder.handleUserAction(
+                context = this@DnsShieldPluginService,
+                actionId = actionId,
+                payloadJson = payloadJson,
+                allowAdTrackerBlocking = true,
+            )
 
         override fun getPluginDiagnosticsJson(): String {
-            val engine = DnsShieldEngine.getInstance(this@DnsShieldPluginService)
+            val engine = DnsShieldEngine.getInstance(this@DnsShieldPluginService, allowAdTrackerBlocking = true)
             val store = DnsShieldStore(this@DnsShieldPluginService)
             return JSONObject().apply {
                 put("active", engine.isActive())
@@ -43,15 +51,17 @@ class DnsShieldPluginService : Service() {
         }
 
         override fun isDnsFilterActive(): Boolean =
-            DnsShieldEngine.getInstance(this@DnsShieldPluginService).isActive()
+            DnsShieldEngine.getInstance(this@DnsShieldPluginService, allowAdTrackerBlocking = true).isActive()
 
         override fun evaluateDnsDomain(domain: String, packageName: String?): String =
-            DnsShieldEngine.getInstance(this@DnsShieldPluginService).evaluateDomain(domain).orEmpty()
+            DnsShieldEngine.getInstance(this@DnsShieldPluginService, allowAdTrackerBlocking = true)
+                .evaluateDomain(domain)
+                .orEmpty()
     }
 
     override fun onCreate() {
         super.onCreate()
-        DnsShieldEngine.getInstance(this).reloadAsync()
+        DnsShieldEngine.getInstance(this, allowAdTrackerBlocking = true).reloadAsync()
     }
 
     override fun onBind(intent: Intent?): IBinder = binder

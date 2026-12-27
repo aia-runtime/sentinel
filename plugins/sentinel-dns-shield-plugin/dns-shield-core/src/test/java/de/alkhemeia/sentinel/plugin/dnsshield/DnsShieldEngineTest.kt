@@ -162,4 +162,53 @@ class DnsShieldEngineTest {
             DnsVendorResolver.resetInstanceForTest()
         }
     }
+
+    @Test
+    fun dnsShieldEngine_defaultsFailClosedToObserveOnlyUntilExplicitlyEnabled() {
+        val dummyContext: Context = object : ContextWrapper(null) {
+            override fun getApplicationContext(): Context = this
+        }
+        DnsShieldEngine.resetInstanceForTest()
+        try {
+            val defaultEngine = DnsShieldEngine.getInstance(dummyContext)
+            assertFalse(defaultEngine.isAdTrackerBlockingEnabled())
+
+            val githubEngine = DnsShieldEngine.getInstance(dummyContext, allowAdTrackerBlocking = true)
+            assertSame(defaultEngine, githubEngine)
+            assertTrue(githubEngine.isAdTrackerBlockingEnabled())
+        } finally {
+            DnsShieldEngine.resetInstanceForTest()
+        }
+    }
+
+    @Test
+    fun dataValueStatsStore_exportAndMergeSnapshotIsLosslessAndIdempotent() {
+        val dir = Files.createTempDirectory("dv-migration-test").toFile()
+        try {
+            val fixedClock = { 1_766_800_000_000L } // 2025-12-27 UTC
+            val sourceStore = DnsDataValueStatsStore(File(dir, "source.json"), clockMs = fixedClock)
+            val vendor = DnsVendorResolver.ResolvedVendor(
+                groupKey = "google",
+                displayName = "Google",
+                rootDomain = "doubleclick.net",
+                isCuratedVendor = true,
+            )
+            sourceStore.recordObservation(vendor, DnsShieldStore.CAT_ADS, wasBlocked = false)
+            sourceStore.flushNow()
+
+            val exported = sourceStore.exportSnapshotJson()
+            val targetStore = DnsDataValueStatsStore(File(dir, "target.json"), clockMs = fixedClock)
+            assertTrue(targetStore.mergeFromSnapshotJson(exported))
+            // Second merge of the exact same snapshot must be a no-op (no double-counting)
+            assertFalse(targetStore.mergeFromSnapshotJson(exported))
+
+            val summary = targetStore.querySummary()
+            assertEquals(1L, summary.totalRawAllowed)
+            assertEquals(0L, summary.totalRawBlocked)
+            assertEquals(1, summary.rows.size)
+            assertEquals("Google", summary.rows[0].displayName)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }
