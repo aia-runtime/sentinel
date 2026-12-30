@@ -3,10 +3,10 @@ package de.alkhemeia.sentinel.plugin.dnsshield
 import java.util.Locale
 
 /**
- * Normalizes common DNS blocklist formats (plain domains, hosts files, AdGuard/uBlock `||domain^`)
+ * Normalizes common DNS domain catalog formats (plain domains, hosts files, AdGuard/uBlock `||domain^`)
  * into canonical lowercase hostnames. Rejects comments, IP addresses, wildcards, and localhost.
  */
-object DnsShieldBlocklistNormalizer {
+object DnsShieldDomainCatalogNormalizer {
 
     private val DOMAIN_REGEX = Regex(
         "^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"

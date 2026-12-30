@@ -18,12 +18,12 @@ class DnsShieldEngineTest {
 
     @Test
     fun normalizeLine_handlesPlainHostsAndAdGuard() {
-        assertEquals("ads.example.com", DnsShieldBlocklistNormalizer.normalizeLine("ads.example.com"))
-        assertEquals("tracker.example.org", DnsShieldBlocklistNormalizer.normalizeLine("0.0.0.0 tracker.example.org # comment"))
-        assertEquals("banner.test.net", DnsShieldBlocklistNormalizer.normalizeLine("||banner.test.net^\$third-party"))
-        assertNull(DnsShieldBlocklistNormalizer.normalizeLine("# pure comment"))
-        assertNull(DnsShieldBlocklistNormalizer.normalizeLine("@@||whitelist.example.com^"))
-        assertNull(DnsShieldBlocklistNormalizer.normalizeLine("127.0.0.1 localhost"))
+        assertEquals("ads.example.com", DnsShieldDomainCatalogNormalizer.normalizeLine("ads.example.com"))
+        assertEquals("tracker.example.org", DnsShieldDomainCatalogNormalizer.normalizeLine("0.0.0.0 tracker.example.org # comment"))
+        assertEquals("banner.test.net", DnsShieldDomainCatalogNormalizer.normalizeLine("||banner.test.net^\$third-party"))
+        assertNull(DnsShieldDomainCatalogNormalizer.normalizeLine("# pure comment"))
+        assertNull(DnsShieldDomainCatalogNormalizer.normalizeLine("@@||whitelist.example.com^"))
+        assertNull(DnsShieldDomainCatalogNormalizer.normalizeLine("127.0.0.1 localhost"))
     }
 
     @Test
@@ -38,11 +38,11 @@ class DnsShieldEngineTest {
 
     @Test
     fun customHttpsUrlValidator_rejectsHttpAndLocalhost() {
-        assertTrue(DnsShieldBlocklistUpdater.isValidCustomHttpsUrl("https://raw.githubusercontent.com/aia-runtime/sentinel/main/blocklists/ads.txt"))
-        assertFalse(DnsShieldBlocklistUpdater.isValidCustomHttpsUrl("http://example.com/list.txt"))
-        assertFalse(DnsShieldBlocklistUpdater.isValidCustomHttpsUrl("https://localhost/list.txt"))
-        assertFalse(DnsShieldBlocklistUpdater.isValidCustomHttpsUrl("https://127.0.0.1/list.txt"))
-        assertFalse(DnsShieldBlocklistUpdater.isValidCustomHttpsUrl("https://192.168.1.1/list.txt"))
+        assertTrue(DnsShieldDomainCatalogUpdater.isValidCustomHttpsUrl("https://raw.githubusercontent.com/aia-runtime/sentinel/main/domain_catalog/ads.txt"))
+        assertFalse(DnsShieldDomainCatalogUpdater.isValidCustomHttpsUrl("http://example.com/list.txt"))
+        assertFalse(DnsShieldDomainCatalogUpdater.isValidCustomHttpsUrl("https://localhost/list.txt"))
+        assertFalse(DnsShieldDomainCatalogUpdater.isValidCustomHttpsUrl("https://127.0.0.1/list.txt"))
+        assertFalse(DnsShieldDomainCatalogUpdater.isValidCustomHttpsUrl("https://192.168.1.1/list.txt"))
     }
 
     @Test
@@ -61,7 +61,7 @@ class DnsShieldEngineTest {
             File(targetDir, "domains_ads.txt").writeText("newer-ad.example\n")
             File(targetDir, "domains_trackers.txt").writeText("")
 
-            DnsShieldStore.migrateLegacyBlocklistsDir(root)
+            DnsShieldStore.migrateLegacyCatalogDir(root)
 
             assertFalse(legacyDir.exists())
             assertEquals("newer-ad.example\n", File(targetDir, "domains_ads.txt").readText())
@@ -75,7 +75,7 @@ class DnsShieldEngineTest {
     }
 
     @Test
-    fun migrateLegacyBlocklistsDir_handlesConcurrentInvocationsSafely() {
+    fun migrateLegacyCatalogDir_handlesConcurrentInvocationsSafely() {
         val root = Files.createTempDirectory("dns_shield_store_mig_conc_").toFile()
         val threadCount = 8
         val executor = Executors.newFixedThreadPool(threadCount)
@@ -91,7 +91,7 @@ class DnsShieldEngineTest {
                 executor.execute {
                     try {
                         startLatch.await(5, TimeUnit.SECONDS)
-                        DnsShieldStore.migrateLegacyBlocklistsDir(root)
+                        DnsShieldStore.migrateLegacyCatalogDir(root)
                     } finally {
                         doneLatch.countDown()
                     }

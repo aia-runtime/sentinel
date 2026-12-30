@@ -84,10 +84,11 @@ class DnsVendorResolver(
             openAsset: () -> InputStream,
         ): String? {
             if (allowLocalOverride) {
-                DnsShieldStore.migrateLegacyBlocklistsDir(filesDir)
+                DnsShieldStore.migrateLegacyCatalogDir(filesDir)
                 val candidates = listOf(
                     File(File(filesDir, "domain_catalog"), "vendors.json"),
                     File(File(filesDir, "dns_shield_catalog"), "vendors.json"),
+                    // Legacy fallback path (removed once migrated)
                     File(File(filesDir, "blocklists"), "sentinel_vendors.json"),
                 )
                 for (file in candidates) {

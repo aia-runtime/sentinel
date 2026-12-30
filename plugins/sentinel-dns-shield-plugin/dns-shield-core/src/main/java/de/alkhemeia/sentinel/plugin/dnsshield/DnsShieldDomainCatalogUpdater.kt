@@ -10,12 +10,12 @@ import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * Opt-in HTTPS updater for curated DNS Shield blocklists (SHA-256 verified against GitHub manifest)
+ * Opt-in HTTPS updater for curated DNS Shield domain catalogs (SHA-256 verified against GitHub manifest)
  * and user-added custom HTTPS filter lists. Zero background network activity unless explicitly triggered.
  */
-object DnsShieldBlocklistUpdater {
+object DnsShieldDomainCatalogUpdater {
 
-    private const val RAW_BASE = "https://raw.githubusercontent.com/aia-runtime/sentinel/main/blocklists"
+    private const val RAW_BASE = "https://raw.githubusercontent.com/aia-runtime/sentinel/main/domain_catalog"
     private const val MANIFEST_URL = "$RAW_BASE/manifest.json"
     private const val MAX_BYTES = 10L * 1024L * 1024L
     private const val CONNECT_TIMEOUT_MS = 10_000
@@ -27,7 +27,7 @@ object DnsShieldBlocklistUpdater {
         val message: String,
     )
 
-    fun syncCuratedBlocklists(context: Context): SyncResult {
+    fun syncCuratedCatalogs(context: Context): SyncResult {
         val store = DnsShieldStore(context)
         return try {
             val manifestBytes = downloadHttpsBytes("$MANIFEST_URL?t=${System.currentTimeMillis() / 1000L}", 512L * 1024L)
@@ -86,7 +86,7 @@ object DnsShieldBlocklistUpdater {
                 ?: return SyncResult(false, 0, "Download failed")
             val normalizedDomains = LinkedHashSet<String>()
             String(bytes, Charsets.UTF_8).lineSequence().forEach { line ->
-                DnsShieldBlocklistNormalizer.normalizeLine(line)?.let { normalizedDomains.add(it) }
+                DnsShieldDomainCatalogNormalizer.normalizeLine(line)?.let { normalizedDomains.add(it) }
             }
             if (normalizedDomains.isEmpty()) {
                 return SyncResult(false, 0, "No valid domains found in list")

@@ -89,7 +89,7 @@ class DnsShieldStore(context: Context) {
         prefs.getStringSet(KEY_WHITELIST, emptySet())?.toSet() ?: emptySet()
 
     fun addWhitelistedDomain(raw: String): Boolean {
-        val domain = DnsShieldBlocklistNormalizer.normalizeDomainInput(raw) ?: return false
+        val domain = DnsShieldDomainCatalogNormalizer.normalizeDomainInput(raw) ?: return false
         val nextWhite = getWhitelistedDomains().toMutableSet().apply { add(domain) }
         val nextBlack = getBlacklistedDomains().toMutableSet().apply { remove(domain) }
         prefs.edit {
@@ -108,7 +108,7 @@ class DnsShieldStore(context: Context) {
         prefs.getStringSet(KEY_BLACKLIST, emptySet())?.toSet() ?: emptySet()
 
     fun addBlacklistedDomain(raw: String): Boolean {
-        val domain = DnsShieldBlocklistNormalizer.normalizeDomainInput(raw) ?: return false
+        val domain = DnsShieldDomainCatalogNormalizer.normalizeDomainInput(raw) ?: return false
         val nextBlack = getBlacklistedDomains().toMutableSet().apply { add(domain) }
         val nextWhite = getWhitelistedDomains().toMutableSet().apply { remove(domain) }
         prefs.edit {
@@ -214,22 +214,23 @@ class DnsShieldStore(context: Context) {
         customListFile(sourceId).delete()
     }
 
-    fun syncedBlocklistDir(): File {
-        migrateLegacyBlocklistsDir(appCtx.filesDir)
+    fun syncedCatalogDir(): File {
+        migrateLegacyCatalogDir(appCtx.filesDir)
         return File(appCtx.filesDir, CATALOG_DIR_NAME).apply { mkdirs() }
     }
 
     fun syncedListFile(categoryId: String): File =
-        File(syncedBlocklistDir(), "domains_${categoryId}.txt")
+        File(syncedCatalogDir(), "domains_${categoryId}.txt")
 
     fun syncedVendorsFile(): File =
-        File(syncedBlocklistDir(), "vendors.json")
+        File(syncedCatalogDir(), "vendors.json")
 
     fun customListFile(sourceId: String): File =
-        File(syncedBlocklistDir(), "custom_${sourceId}.txt")
+        File(syncedCatalogDir(), "custom_${sourceId}.txt")
 
     companion object {
-        private const val LEGACY_BLOCKLISTS_DIR_NAME = "dns_shield_blocklists"
+        @Deprecated("Legacy storage dir name — kept only for one-time automatic migration.")
+        private const val LEGACY_CATALOG_DIR_NAME = "dns_shield_blocklists"
         private const val CATALOG_DIR_NAME = "dns_shield_catalog"
 
         private val LEGACY_CURATED_FILE_MAP = mapOf(
@@ -244,9 +245,10 @@ class DnsShieldStore(context: Context) {
          * `filesDir/dns_shield_blocklists/` into `filesDir/dns_shield_catalog/` without overwriting
          * newer files, and removes the legacy directory once empty.
          */
+        @Suppress("DEPRECATION")
         @Synchronized
-        internal fun migrateLegacyBlocklistsDir(filesDir: File) {
-            val legacyDir = File(filesDir, LEGACY_BLOCKLISTS_DIR_NAME)
+        internal fun migrateLegacyCatalogDir(filesDir: File) {
+            val legacyDir = File(filesDir, LEGACY_CATALOG_DIR_NAME)
             if (!legacyDir.isDirectory) return
             val targetDir = File(filesDir, CATALOG_DIR_NAME)
             val entries = legacyDir.listFiles() ?: emptyArray()

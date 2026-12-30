@@ -19,7 +19,9 @@ object DnsShieldUiBuilder {
 
     const val ACTION_TOGGLE_MASTER = "dns_shield_toggle_master"
     const val ACTION_TOGGLE_CATEGORY = "dns_shield_toggle_category"
-    const val ACTION_SYNC_BLOCKLISTS = "dns_shield_sync_blocklists"
+    const val ACTION_SYNC_CATALOGS = "dns_shield_sync_catalogs"
+    @Deprecated("Legacy action ID — kept as fallback for older hosts.")
+    const val LEGACY_ACTION_SYNC_BLOCKLISTS = "dns_shield_sync_blocklists"
     const val ACTION_ADD_CUSTOM_URL = "dns_shield_add_custom_url"
     const val ACTION_TOGGLE_CUSTOM_PREFIX = "dns_shield_toggle_custom_"
     const val ACTION_DELETE_CUSTOM_PREFIX = "dns_shield_delete_custom_"
@@ -122,8 +124,8 @@ object DnsShieldUiBuilder {
                         })
                         put(JSONObject().apply {
                             put("type", "button")
-                            put("id", ACTION_SYNC_BLOCKLISTS)
-                            put("action_id", ACTION_SYNC_BLOCKLISTS)
+                            put("id", ACTION_SYNC_CATALOGS)
+                            put("action_id", ACTION_SYNC_CATALOGS)
                             put("icon", "refresh")
                             put("label", context.getString(R.string.dns_shield_sync_now))
                         })
@@ -573,9 +575,10 @@ object DnsShieldUiBuilder {
                     store.setCategoryEnabled(catId, checked)
                 }
             }
-            actionId == ACTION_SYNC_BLOCKLISTS -> {
+            @Suppress("DEPRECATION")
+            actionId == ACTION_SYNC_CATALOGS || actionId == LEGACY_ACTION_SYNC_BLOCKLISTS -> {
                 if (allowAdTrackerBlocking) {
-                    val res = DnsShieldBlocklistUpdater.syncCuratedBlocklists(context)
+                    val res = DnsShieldDomainCatalogUpdater.syncCuratedCatalogs(context)
                     toast = res.message
                 }
             }
@@ -583,7 +586,7 @@ object DnsShieldUiBuilder {
                 if (allowAdTrackerBlocking) {
                     val url = payload.optString("value", "").trim()
                     if (url.isNotEmpty()) {
-                        val res = DnsShieldBlocklistUpdater.addAndFetchCustomUrl(context, url)
+                        val res = DnsShieldDomainCatalogUpdater.addAndFetchCustomUrl(context, url)
                         toast = res.message
                     }
                 }

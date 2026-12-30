@@ -186,7 +186,7 @@ class DnsShieldEngine(
             BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
                 var line = reader.readLine()
                 while (line != null) {
-                    val normalized = DnsShieldBlocklistNormalizer.normalizeLine(line)
+                    val normalized = DnsShieldDomainCatalogNormalizer.normalizeLine(line)
                     if (normalized != null) result.add(normalized)
                     line = reader.readLine()
                 }
@@ -205,7 +205,7 @@ class DnsShieldEngine(
                 file.bufferedReader(Charsets.UTF_8).use { reader ->
                     var line = reader.readLine()
                     while (line != null) {
-                        val normalized = DnsShieldBlocklistNormalizer.normalizeLine(line)
+                        val normalized = DnsShieldDomainCatalogNormalizer.normalizeLine(line)
                         if (normalized != null) result.add(normalized)
                         line = reader.readLine()
                     }
