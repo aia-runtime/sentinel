@@ -16,17 +16,17 @@
       }
     },
     "experimental": {
-      "version_code": 1279,
-      "version_name": "1279",
+      "version_code": 1326,
+      "version_name": "1326",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/experimental-latest/sentinel-experimental.apk",
-      "sha256": "c59ba714b0b74a5bb9cd8659aba92bafd4e3f753f520cac07892e7253c0bb9a8",
-      "byte_size": 41447310,
-      "published_at": "2026-12-17T18:41:09Z",
+      "sha256": "ba4708783da3049aed244bd452f77a6646707b98f6d15cb1f1df58b4d1834b63",
+      "byte_size": 43188764,
+      "published_at": "2026-12-30T22:23:45Z",
       "notes": {
-        "en": "• Improved UI navigation by moving the notification toggle to the header.\n• Added a new mode summary for better overview of active protections.\n• Introduced an intuitive drag-and-drop interface for reordering settings plugins.\n• Enhanced DNS Shield layout and refined the AdBlock data categories.\n• Optimized app performance and fixed minor bugs in VPN and plugin handling.\n• Updated compatibility for the latest Android versions.",
-        "de": "• Verbesserte UI-Navigation durch Verschieben des Benachrichtigungs-Toggles in die Kopfzeile.\n• Neuer Modus-Zusammenfassung für eine bessere Übersicht der aktiven Schutzmaßnahmen.\n• Intuitive Drag-and-Drop-Oberfläche zum Sortieren von Plugin-Einstellungen.\n• Optimiertes DNS Shield-Layout und verfeinerte AdBlock-Datenkategorien.\n• Verbesserte App-Performance und Fehlerbehebungen bei VPN und Plugins.\n• Aktualisierte Kompatibilität für die neuesten Android-Versionen.",
-        "es": "• Mejora en la navegación de la interfaz al mover el interruptor de notificaciones al encabezado.\n• Nuevo resumen de modo para una mejor visión general de las protecciones activas.\n• Interfaz intuitiva de arrastrar y soltar para reordenar los plugins de configuración.\n• Diseño optimizado de DNS Shield y categorías de datos refinadas en AdBlock.\n• Mejora del rendimiento de la aplicación y corrección de errores en VPN y plugins.\n• Actualización de compatibilidad con las últimas versiones de Android.",
-        "fr": "• Amélioration de la navigation de l'interface en déplaçant le bouton de notification dans l'en-tête.\n• Nouveau résumé du mode pour un meilleur aperçu des protections actives.\n• Interface intuitive de glisser-déposer pour réorganiser les plugins de configuration.\\n• Mise en page optimisée de DNS Shield et catégories de données affinées pour AdBlock.\\n• Amélioration des performances de l'application et correction de bugs VPN et plugins.\\n• Mise à jour de la compatibilité avec les dernières versions d'Android."
+        "en": "• Added a global master switch for easier protection management.\n• Introduced per-app data tracking to monitor TX/RX usage through the VPN tunnel.\n• Enhanced DNS Shield with passive ad and tracker observation and unified domain catalogs.\n• Improved connection log localization and UI consistency across the app.\n• Optimized Wi-Fi detection to ignore non-physical interfaces for better accuracy.\n• General stability, security, and performance improvements.",
+        "de": "• Hinzugefügt: Ein globaler Hauptschalter für eine einfachere Verwaltung des Schutzes.\n• Einführung der Datenverfolgung pro App, um den TX/RX-Verbrauch über den VPN-Tunnel zu überwachen.\n• Verbesserter DNS Shield mit passiver Werbe- und Tracker-Überwachung sowie vereinheitlichten Domänenkatalogen.\n• Verbesserte Lokalisierung der Verbindungslogs und konsistente Benutzeroberfläche.\n• Optimierte WLAN-Erkennung, die nicht-physische Schnittstellen ignoriert.\n• Allgemeine Stabilitäts-, Sicherheits- und Leistungsverbesserungen.",
+        "es": "• Se agregó un interruptor maestro global para una gestión más sencilla de la protección.\n• Introducción del seguimiento de datos por aplicación para monitorear el uso TX/RX a través del túnel VPN.\n• Mejora del DNS Shield con observación pasiva de anuncios y rastreadores, y catálogos de dominios unificados.\n• Mejoras en la localización de los registros de conexión y consistencia de la interfaz de usuario.\n• Optimización de la detección de Wi-Fi para ignorar interfaces no físicas.\n• Mejoras generales de estabilidad, seguridad y rendimiento.",
+        "fr": "• Ajout d'un interrupteur principal global pour une gestion simplifiée de la protection.\n• Introduction du suivi des données par application pour surveiller l'utilisation TX/RX via le tunnel VPN.\n• Amélioration du DNS Shield avec observation passive des publicités et des traqueurs, et catalogues de domaines unifiés.\n• Meilleure localisation des journaux de connexion et cohérence de l'interface utilisateur.\n• Optimisation de la détection Wi-Fi pour ignorer les interfaces non physiques.\n• Améliorations générales de la stabilité, de la sécurité et des performances."
       }
     }
   }
