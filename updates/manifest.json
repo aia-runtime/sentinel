@@ -16,17 +16,17 @@
       }
     },
     "experimental": {
-      "version_code": 1326,
-      "version_name": "1326",
+      "version_code": 1328,
+      "version_name": "1328",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/experimental-latest/sentinel-experimental.apk",
-      "sha256": "ba4708783da3049aed244bd452f77a6646707b98f6d15cb1f1df58b4d1834b63",
-      "byte_size": 43188764,
-      "published_at": "2026-12-30T22:23:45Z",
+      "sha256": "ad329cb419e209e2b6a2f8a18a2aea040caa98aa3e4f1813031c1ed72c61bcb8",
+      "byte_size": 43189469,
+      "published_at": "2026-12-31T12:32:05Z",
       "notes": {
-        "en": "• Added a global master switch for easier protection management.\n• Introduced per-app data tracking to monitor TX/RX usage through the VPN tunnel.\n• Enhanced DNS Shield with passive ad and tracker observation and unified domain catalogs.\n• Improved connection log localization and UI consistency across the app.\n• Optimized Wi-Fi detection to ignore non-physical interfaces for better accuracy.\n• General stability, security, and performance improvements.",
-        "de": "• Hinzugefügt: Ein globaler Hauptschalter für eine einfachere Verwaltung des Schutzes.\n• Einführung der Datenverfolgung pro App, um den TX/RX-Verbrauch über den VPN-Tunnel zu überwachen.\n• Verbesserter DNS Shield mit passiver Werbe- und Tracker-Überwachung sowie vereinheitlichten Domänenkatalogen.\n• Verbesserte Lokalisierung der Verbindungslogs und konsistente Benutzeroberfläche.\n• Optimierte WLAN-Erkennung, die nicht-physische Schnittstellen ignoriert.\n• Allgemeine Stabilitäts-, Sicherheits- und Leistungsverbesserungen.",
-        "es": "• Se agregó un interruptor maestro global para una gestión más sencilla de la protección.\n• Introducción del seguimiento de datos por aplicación para monitorear el uso TX/RX a través del túnel VPN.\n• Mejora del DNS Shield con observación pasiva de anuncios y rastreadores, y catálogos de dominios unificados.\n• Mejoras en la localización de los registros de conexión y consistencia de la interfaz de usuario.\n• Optimización de la detección de Wi-Fi para ignorar interfaces no físicas.\n• Mejoras generales de estabilidad, seguridad y rendimiento.",
-        "fr": "• Ajout d'un interrupteur principal global pour une gestion simplifiée de la protection.\n• Introduction du suivi des données par application pour surveiller l'utilisation TX/RX via le tunnel VPN.\n• Amélioration du DNS Shield avec observation passive des publicités et des traqueurs, et catalogues de domaines unifiés.\n• Meilleure localisation des journaux de connexion et cohérence de l'interface utilisateur.\n• Optimisation de la détection Wi-Fi pour ignorer les interfaces non physiques.\n• Améliorations générales de la stabilité, de la sécurité et des performances."
+        "en": "",
+        "de": "",
+        "es": "",
+        "fr": ""
       }
     }
   }
