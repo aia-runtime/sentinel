@@ -16,12 +16,12 @@
       }
     },
     "experimental": {
-      "version_code": 1328,
-      "version_name": "1328",
+      "version_code": 1330,
+      "version_name": "1330",
       "apk_url": "https://github.com/aia-runtime/sentinel/releases/download/experimental-latest/sentinel-experimental.apk",
-      "sha256": "ad329cb419e209e2b6a2f8a18a2aea040caa98aa3e4f1813031c1ed72c61bcb8",
-      "byte_size": 43189469,
-      "published_at": "2026-12-31T12:32:05Z",
+      "sha256": "cdef5958b8b49299a0e9ece0dfa25f973e1a0f3002051481ec297e7b721ac08b",
+      "byte_size": 43189465,
+      "published_at": "2026-12-31T13:09:42Z",
       "notes": {
         "en": "",
         "de": "",
